@@ -1,0 +1,131 @@
+// =====================================================================
+// 家庭資產負債表 — 完整 Schema 父物件 (V2)
+// =====================================================================
+// 此檔不對應任何單一產品,而是把所有 account.type 的欄位攤平展示在
+// 一個物件裡,每個欄位後方註明:用途 + 哪些產品(account.type)會用到。
+// 實際存檔時,每個 account 物件只會包含其 type 對應的欄位子集。
+//
+// V2 主要變更(相對 V1):
+//   - 新增 subtype 第三層階層(收編 V1 的 bond_type / loan_type / insurance_type)
+//   - 通用化:initial_amount / current_value / current_value_date /
+//             start_date / status / issuer / annual_growth_rate / note /
+//             linked_account_ids / documents / yourtime_product
+//   - histories 通用化:from_account_id / to_account_id / unit_price /
+//                       quantity / interest_rate / frequency /
+//                       repayment_method / is_ongoing / start_date / end_date
+//   - real_estate 與 presale_property 合併:同一 type、用 subtype 區分
+//
+// 涵蓋 type:
+//   1. real_estate          (subtype: existing_house 成屋 / presale 預售屋)
+//   2. insurance            (subtype: participating / investment_linked / whole_life / endowment / annuity)
+//   3. bond                 (subtype: government / corporate / municipal / convertible / agency / other)
+//   4. fund                 (subtype: 待定義)
+//   5. securities           (subtype: 待定義)
+//   6. loan                 (subtype: mortgage / auto / personal / student / credit_card_revolving / margin / private)
+//   7. deposit_account      (欄位待定義)
+// =====================================================================
+
+{
+  "version": "2",                                            // Schema 版本號 — 整份檔案層級
+
+  // ===================================================================
+  // account[] — 不變屬性 + 當前狀態快照
+  // ===================================================================
+  "account": [
+    {
+      // ---------- 通用欄位(所有 type 都有) ----------
+      "id": "01HXYZ0000000000000000XX01",                    // ULID(26 字元 Crockford Base32,時間可排序) — 所有 type
+      "type": "real_estate",                                  // 大類 enum — 所有 type 必填
+                                                              //   值:real_estate / insurance / bond / fund / securities / loan / deposit_account
+      "subtype": "existing_house",                            // 子分類 enum — 所有 type 必填,enum 值隨 type 而異
+      "country": "TW",                                        // 國家 ISO 3166-1 alpha-2 — 所有 type
+      "linked_account_ids": [                                 // 關聯 account.id 陣列(僅紀錄有關聯,不記關係類型) — 所有 type
+        "01HXYZ0000000000000000PS01"                          //   例:成屋 → 原預售屋、貸款 → 抵押的房子
+      ],
+      "documents": [                                          // 附件陣列(對帳單 / 合約 / 所有權狀…) — 所有 type
+        {
+          "url": "https://storage.example.com/...pdf",        //   檔案 URL(公開 URL / 簽章 URL / 內部路徑)
+          "uploaded_at": "2026-04-05",                        //   上傳日期
+          "filename": "2026-03 對帳單.pdf"                     //   顯示用檔名
+        }
+      ],
+      "yourtime_product_id": null,                               // YourTime 商品關聯(佔位欄位,結構待後續設計) — 所有 type
+      "note": "自由備註",                                      // 備註(自由輸入) — 所有 type
+      "ownership": [                                          // 持有人陣列(覆寫式,過戶/贈與直接覆寫) — 所有 type
+        { "party_id": "par_ian",    "share": "0.50" },        //   party_id: 持有人識別; share: 持分比例(decimal),總和應為 1.0
+        { "party_id": "par_spouse", "share": "0.50" }
+      ],
+
+      // ---------- 房地產(real_estate)共用 ----------
+      "address": "台北市大安區仁愛路四段 100 號",                // 完整地址 — real_estate(成屋 + 預售屋)
+      "floor_area_sqm": "99.17",                              // 樓地板面積(平方公尺,字串保 decimal) — real_estate
+      "start_date": "2020-06-15",                             // 起始日(real_estate=取得日 / 合約簽訂日;其他 type 各自語意) — real_estate, securities, …
+      "initial_amount": { "amount": "25000000", "currency": "TWD" },     // 起始金額(real_estate.existing_house=成交價 / real_estate.presale=頭款總額 / loan=起貸本金) — real_estate, loan
+      "current_value":  { "amount": "32000000", "currency": "TWD" },     // 現值(覆寫式,不留歷史) — real_estate, insurance(取代 V1 valuation / snapshot_value)
+      "current_value_date": "2026-03-01",                     // 現值更新時間 — real_estate, insurance
+      "status": "active",                                     // 狀態 enum(跨 type) — real_estate, insurance, loan
+                                                              //   real_estate.existing_house: active / sold
+                                                              //   real_estate.presale:        active / paid_off / converted
+                                                              //   insurance:                  active / paid_off
+                                                              //   loan:                       active / paid_off / refinanced
+      "paid_off_date": null,                                  // 繳清日(預售屋繳清頭款 / 保單繳清 / 貸款清償) — real_estate.presale, insurance, loan
+      "sold_date": null,    //end_date                                  // 售出日(status=sold 時填) — real_estate.existing_house
+
+      // ---------- 房地產 — 成屋專屬 ----------
+      "built_year": 2015,                                     // 建成年(西元整數);屋齡 = 今年 − built_year — real_estate.existing_house
+
+      // ---------- 房地產 — 預售屋專屬 ----------
+      "contract_price": { "amount": "10000000", "currency": "TWD" },     // 合約總價 — real_estate.presale
+      "developer": "某某建設股份有限公司",                       // 建商名稱 — real_estate.presale
+
+      // ---------- 共用識別 / 對手方 ----------
+      "issuer": "國泰人壽",                                    // 發行方 / 對手方 / 服務提供者(取代 V1 insurer / lender / broker / bond.issuer / fund.issuer)
+                                                              //   — insurance(保險公司) / bond(發行單位) / fund(基金公司) / securities(券商) / loan(借款單位)
+      "account_name": "國泰人壽",
+      // ---------- 保單(insurance)專屬 ----------
+      "annual_growth_rate": "0.025",                          // 預估年增長率(decimal,例:"0.025"=2.5%) — insurance, fund(取代 V1 estimated_annual_return_rate)
+
+      // ---------- 債券(bond)專屬 ----------
+      "credit_rating_system": "sp",                           // 評等系統 enum(sp / moodys / fitch) — bond
+      "credit_rating_score": "AA+",                           // 評等分數(自由字串,格式依 system 而定) — bond
+
+      // ---------- 基金(fund)專屬 ----------
+      "code": "LU0099574567",                                 // 基金代碼(各國格式不同,自由字串) — fund
+      "risk_level": "RR4",                                    // 風險等級 enum(RR1 ~ RR5,台灣基金分級) — fund
+      "management_fee_rate": "0.015",                         // 年管理費率(decimal,例:"0.015" = 1.5%) — fund
+
+      // ---------- 證券戶(securities)專屬 ----------
+      "total_value": [{ "amount": "800000", "currency": "TWD","type": "stock" },
+      { "amount": "500000", "currency": "TWD","type": "etf" }]  // 股票部位總值(快照,覆寫式) — securities
+    }
+  ],
+
+  // ===================================================================
+  // histories[] — 變動屬性 / 事件紀錄
+  // 透過 from_account_id / to_account_id 關聯 account.id;type 隨關聯 account.type 而異
+  // 注意:loan 走方案 A — 每筆 loan 建立時,前端會同步產生一筆初始條件 history
+  //       (放期間 / 利率 / 還款方式 / 寬限期),後續轉貸再加新一筆 history。
+  // ===================================================================
+  "histories": [
+    {
+      // ---------- 通用欄位(所有 history 都有) ----------
+      "id": "01HXYZ0000000000000000HH01",                     // history 自身 ULID — 所有 history
+      "type": "lease",                                       // history 類型 enum(隨關聯 account.type 不同) — 待逐 type 定義
+      "is_ongoing": true,                                     // 持續性 vs 一次性:true=持續(如租約) / false=一次性(如繳款 / 交易)
+      "start_date": "2024-02-01",                              // 起始日 / 發生日(取代 V1 paid_at / trade_date / occurred_at)
+      "end_date":   "2026-01-31",                              // 結束日(is_ongoing=true 時填)
+      "from_account_id": null,                                 // 金流來源 account.id(null = 外部世界,如租客 / 薪資)
+      "to_account_id":   "01HXYZ0000000000000000RE01",         // 金流去向 account.id(null = 外部世界)
+      "quantity": "1",                                         // 數量(string decimal):無張/單位概念時填 "1";債券=張數,基金=單位數
+      "unit_price": { "amount": "60000", "currency": "TWD" },              // 每單位價格(Money);quantity=1 時即整筆金額。總金額 = quantity × unit_price
+      "interest_rate": null,                                   // 年利率(decimal):涵蓋債券票面利率 / 貸款利率 / 保單預定利率等
+      "frequency": "monthly",                                  // 觸發頻率 enum:daily / weekly / monthly / quarterly / semi_annual / annual
+                                                              //   涵蓋 V1 premium_frequency / dividend_frequency / coupon_frequency
+      "repayment_method": null,                                // 還款方式 enum(equal_payment 本息均攤 / equal_principal 本金均攤) — 貸款相關 history
+      "grace_period_months": null,                             // 寬限期月數(只繳息不繳本金) — 貸款相關 history
+                                                              //   月付金可由 unit_price(本金) + interest_rate + repayment_method
+                                                              //   + 期間(end_date − start_date) + grace_period_months 推算
+      "note": "第 1 期"                                         // 備註(自由輸入) — 所有 history
+    }
+  ]
+}

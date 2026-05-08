@@ -1,0 +1,93 @@
+// insurance — 保單
+// V3 設計:account 僅含 10 個通用欄位,所有金額/事件(繳費 / 配息 / 解約 / 滿期…)走 history_entries
+// subtype: participating(分紅) / investment_linked(投資型) / whole_life(終身) / endowment(養老/儲蓄) / annuity(年金)
+{
+  "version": "3",
+  "id":      "01HXYZ0000000000000000BL01",
+  "user_id": "usr_01HXYZ000000000000000USR",
+
+  "accounts": [
+    {
+      "id": "01HXYZ0000000000000000IN01",
+      "type": "insurance",
+      "subtype": "participating",                                         // 分紅型
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "國泰人壽 — 鑫美利還本終身保險",                             // 保單顯示名稱
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ]
+    }
+  ],
+
+  "history_entries": [
+    // ---------- 保費繳款 1(年繳,持續性紀錄;每年自動扣款) ----------
+    {
+      "id": "01HXYZ0000000000000000HE01",
+      "title": "保費繳款 — 年繳",
+      "is_ongoing": true,                                                 // 持續性(整個繳費期間)
+      "variability": false,                                               // 每期固定金額
+      "sign": false,                                                      // 繳費(錢減少)
+      "start_date": "2020-01-15",                                         // 首期繳費日(= 保單起始日)
+      "end_date":   "2029-01-15",                                         // 繳費期滿(10 年期)
+      "from_account_id": null,                                            // 從外部銀行帳戶
+      "to_account_id":   "01HXYZ0000000000000000IN01",                    // 進入保單
+      "base_account_id": "01HXYZ0000000000000000IN01",
+      "quantity": "1",
+      "amount":   "200000",                                               // 每期保費
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "annually",                                            // 年繳
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "10 年期年繳"
+    },
+
+    // ---------- 配息 / 紅利(分紅型專屬,持續性,每年配發) ----------
+    {
+      "id": "01HXYZ0000000000000000HE02",
+      "title": "保單紅利",
+      "is_ongoing": true,
+      "variability": true,                                                // 紅利金額每年隨保單表現變動
+      "sign": true,                                                       // 紅利入保單(累積生息)
+      "start_date": "2021-01-15",                                         // 首次配發
+      "end_date": null,
+      "from_account_id": null,                                            // 由保險公司配發(視為外部)
+      "to_account_id":   "01HXYZ0000000000000000IN01",
+      "base_account_id": "01HXYZ0000000000000000IN01",
+      "quantity": "1",
+      "amount":   "8500",                                                 // 最近一期金額(浮動,參考)
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "annually",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "保單紅利累積生息"
+    },
+
+    // ---------- 部分提領(2024 年急用提領一次) ----------
+    {
+      "id": "01HXYZ0000000000000000HE03",
+      "title": "保單部分提領",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,                                                       // 從保單拿出來,可動用現金增加
+      "start_date": "2024-08-20",
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000IN01",                    // 從保單流出
+      "to_account_id":   null,                                            // 至外部銀行帳戶
+      "base_account_id": "01HXYZ0000000000000000IN01",
+      "quantity": "1",
+      "amount":   "150000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "醫療急用"
+    }
+  ]
+}

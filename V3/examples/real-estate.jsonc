@@ -1,0 +1,294 @@
+// real_estate — 同時示範成屋(existing_house)+ 預售屋(presale)
+// V3 設計原則:
+//   - account 只放「物件本身的屬性」(地址 / 面積 / 狀態 / 屋齡 / 建商…)
+//   - 所有金額相關都進 history_entries(取得價金、繳款、租金、售出…)
+//   - history_entry 無 type 欄位,改用 title 自由描述;行為由 from/to/base + sign + variability 體現
+{
+  "version": "3",
+  "id":      "01HXYZ0000000000000000BL01",                                // 這份 balance 的 ULID
+  "user_id": "usr_01HXYZ000000000000000USR",                              // User 外鍵
+
+  "accounts": [
+    // ---------- 成屋 ----------
+    {
+      "id": "01HXYZ0000000000000000RE01",                                 // account ULID
+      "type": "real_estate",                                              // 大類
+      "subtype": "existing_house",                                        // 子分類:成屋
+      "country": "TW",                                                    // ISO 3166-1 alpha-2
+      "linked_account_ids": [],                                           // 若由預售屋轉成屋:填原預售屋 id
+      "documents": [],                                                    // 附件
+      "yourtime_product_id": null,                                        // YourTime 商品關聯佔位
+      "title": "仁愛路自住宅",                                              // 顯示名稱(自由輸入)
+      "description": null,                                                       // 備註
+      "ownership": [                                                      // 持有人(覆寫式)
+        { "party_id": "par_ian",    "share": "0.50" },
+        { "party_id": "par_spouse", "share": "0.50" }
+      ],
+      "real_estate_metadata": {                                           // type 專屬欄位都包進 metadata
+        "address": "台北市大安區仁愛路四段 100 號 5 樓",                    // 完整地址
+        "floor_area_sqm": "99.17",                                        // 樓地板面積(平方公尺,decimal as string)
+        "status": "active",                                               // 狀態:active / sold(成屋語意)
+        "built_year": 2015,                                               // 建成年(屋齡 = 今年 − built_year);僅成屋
+        "developer": null                                                 // 成屋無建商欄位
+      }
+    },
+
+    // ---------- 預售屋 ----------
+    {
+      "id": "01HXYZ0000000000000000PS01",
+      "type": "real_estate",
+      "subtype": "presale",                                               // 子分類:預售屋
+      "country": "TW",
+      "linked_account_ids": [],                                           // 繳清交屋後填新成屋 id
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "新莊預售案 — 某某帝寶",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "real_estate_metadata": {
+        "address": "新北市新莊區中央路 200 號(預售案:某某帝寶)",
+        "floor_area_sqm": "82.50",
+        "status": "active",                                               // 狀態:active / paid_off / converted(預售屋語意)
+        "built_year": null,                                               // 預售屋無屋齡
+        "developer": "某某建設股份有限公司"                                 // 建商名稱
+      }
+    },
+
+    // ---------- 已轉成屋的範例:預售屋繳清交屋後 ----------
+    // 原預售屋 status=converted、linked_account_ids 不變;
+    // 新建一筆成屋 account,linked_account_ids 指回原預售屋 id
+    {
+      "id": "01HXYZ0000000000000000PS02",                                 // 已 converted 的預售屋
+      "type": "real_estate",
+      "subtype": "presale",
+      "country": "TW",
+      "linked_account_ids": [
+        "01HXYZ0000000000000000RE02"                                      // 反向連結:已轉成的成屋
+      ],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "中壢預售案 — 某某花園(已交屋)",
+      "description": "2026-04 交屋,已轉成屋 RE02",
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "real_estate_metadata": {
+        "address": "桃園市中壢區中正路 50 號(預售案:某某花園)",
+        "floor_area_sqm": "75.00",
+        "status": "converted",                                            // 已轉成屋
+        "built_year": null,
+        "developer": "某某建設股份有限公司"
+      }
+    },
+    {
+      "id": "01HXYZ0000000000000000RE02",                                 // 由 PS02 轉來的新成屋
+      "type": "real_estate",
+      "subtype": "existing_house",
+      "country": "TW",
+      "linked_account_ids": [
+        "01HXYZ0000000000000000PS02"                                      // 反向連結:原預售屋
+      ],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "中壢自宅",
+      "description": "由預售屋 PS02 交屋轉成",
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "real_estate_metadata": {
+        "address": "桃園市中壢區中正路 50 號",
+        "floor_area_sqm": "75.00",
+        "status": "active",
+        "built_year": 2026,                                               // 交屋年
+        "developer": null
+      }
+    }
+  ],
+
+  "history_entries": [
+    // ---------- 成屋:取得(購屋成交價,從外部資金流入物件) ----------
+    {
+      "id": "01HXYZ0000000000000000HE01",                                 // history_entry ULID
+      "title": "購屋成交",                                                  // 自由輸入(取代 type)
+      "is_ongoing": false,                                                // 一次性事件
+      "variability": false,                                               // 固定金額,不隨本金變動
+      "sign": false,                                                      // 本金支出(錢減少)
+      "start_date": "2020-06-15",                                         // 取得日
+      "end_date": null,
+      "from_account_id": null,                                            // 來源:外部世界
+      "to_account_id":   "01HXYZ0000000000000000RE01",                    // 去向:成屋
+      "base_account_id": "01HXYZ0000000000000000RE01",                    // 主要歸屬:成屋
+      "quantity": "1",                                                    // 無單位概念
+      "amount":   "25000000",                                             // 成交價
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- 成屋:租約 1(2022/01/01 ~ 2023/12/31,月租 55,000) ----------
+    {
+      "id": "01HXYZ0000000000000000HE02",
+      "title": "租約 — 第一任房客",
+      "is_ongoing": true,                                                 // 持續期間有效
+      "variability": false,                                               // 固定月租
+      "sign": true,                                                       // 收入(進入該物件)
+      "start_date": "2022-01-01",                                         // 起租日
+      "end_date":   "2023-12-31",                                         // 退租日
+      "from_account_id": null,                                            // 租客:外部
+      "to_account_id":   "01HXYZ0000000000000000RE01",                    // 收進房子
+      "base_account_id": "01HXYZ0000000000000000RE01",
+      "quantity": "1",
+      "amount":   "55000",                                                // 月租金
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "monthly",                                             // 每月
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- 成屋:租約 2(2024/02/01 ~ 2026/01/31,月租 60,000) ----------
+    {
+      "id": "01HXYZ0000000000000000HE03",
+      "title": "租約 — 第二任房客",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": true,
+      "start_date": "2024-02-01",
+      "end_date":   "2026-01-31",
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000RE01",
+      "base_account_id": "01HXYZ0000000000000000RE01",
+      "quantity": "1",
+      "amount":   "60000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- 預售屋:訂金 ----------
+    {
+      "id": "01HXYZ0000000000000000HE04",
+      "title": "訂金",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出(錢減少)
+      "start_date": "2024-09-10",
+      "end_date": null,
+      "from_account_id": null,                                            // 從外部銀行帳戶
+      "to_account_id":   "01HXYZ0000000000000000PS01",
+      "base_account_id": "01HXYZ0000000000000000PS01",
+      "quantity": "1",
+      "amount":   "200000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- 預售屋:簽約金 ----------
+    {
+      "id": "01HXYZ0000000000000000HE05",
+      "title": "簽約金",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出
+      "start_date": "2024-12-20",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000PS01",
+      "base_account_id": "01HXYZ0000000000000000PS01",
+      "quantity": "1",
+      "amount":   "300000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- 預售屋:工程款 ----------
+    {
+      "id": "01HXYZ0000000000000000HE06",
+      "title": "工程款第 1 期",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出
+      "start_date": "2025-06-15",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000PS01",
+      "base_account_id": "01HXYZ0000000000000000PS01",
+      "quantity": "1",
+      "amount":   "500000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ====================================================================
+    // 預售屋 → 成屋 轉換示範(PS02 → RE02)
+    // 流程:預售屋 PS02 繳款 → 繳清 → 交屋 → 建立新成屋 RE02
+    // 表達:PS02.status="converted",PS02 與 RE02 互相 linked_account_ids
+    //       PS02 上累積數筆繳款 history(此處精簡示範)
+    // ====================================================================
+
+    // ---------- PS02:頭期款 ----------
+    {
+      "id": "01HXYZ0000000000000000HE07",
+      "title": "頭期款",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出
+      "start_date": "2023-05-10",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000PS02",
+      "base_account_id": "01HXYZ0000000000000000PS02",
+      "quantity": "1",
+      "amount":   "1500000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- PS02:交屋尾款(觸發 status=converted) ----------
+    {
+      "id": "01HXYZ0000000000000000HE08",
+      "title": "交屋尾款",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出
+      "start_date": "2026-04-01",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000PS02",
+      "base_account_id": "01HXYZ0000000000000000PS02",
+      "quantity": "1",
+      "amount":   "8000000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "繳清,觸發 PS02 → RE02 轉成屋"
+    }
+  ]
+}

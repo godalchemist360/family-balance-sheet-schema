@@ -1,0 +1,297 @@
+// loan — 貸款
+// V3 設計:account = 10 通用欄位 + 貸款專屬(lock_in_years / early_termination_penalty)
+//         所有金額/事件(起貸 / 月付 / 轉貸 / 清償)走 history_entries
+//         貸款狀態(active / paid_off / refinanced)由 history 推導,不另存 status
+//
+// subtype: mortgage(房貸) / auto(車貸) / personal(信貸) / student(學貸) /
+//          credit_card_revolving(循環信用) / margin(融資) / private(私人借貸)
+//
+// 表達慣例:
+//   - 起貸:is_ongoing=true(整個貸款期間有效),sign=true(本金進入該負債帳戶),
+//          from=null / to=loan;start_date=起貸日 / end_date=到期日;
+//          interest_rate / frequency / repayment_method / grace_period_months 都填
+//   - 月付:is_ongoing=true,sign=false(還款減少負債),frequency=monthly;
+//          variability:本息均攤=false(固定)、本金均攤=true(每期遞減)
+//   - 轉貸:新增一筆 is_ongoing=true 的「起貸」history(supersede 舊條件),前端依時間判斷
+//   - 清償:可選擇加一筆一次性 sign=false 的「全額清償」history
+{
+  "version": "3",
+  "id":      "01HXYZ0000000000000000BL01",
+  "user_id": "usr_01HXYZ000000000000000USR",
+
+  "accounts": [
+    // ---------- 房貸(已轉貸) ----------
+    {
+      "id": "01HXYZ0000000000000000LN01",
+      "type": "loan",
+      "subtype": "mortgage",
+      "country": "TW",
+      "linked_account_ids": [
+        "01HXYZ0000000000000000RE01"                                      // 抵押的成屋
+      ],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "房貸 — 仁愛路自住宅",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "loan_metadata": {
+        "lock_in_years": 3,                                               // 綁約年限(年)
+        "early_termination_penalty": "200000"                             // 違約金金額
+      }
+    },
+
+    // ---------- 信貸(進行中) ----------
+    {
+      "id": "01HXYZ0000000000000000LN02",
+      "type": "loan",
+      "subtype": "personal",
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "信貸 — 玉山銀行",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "loan_metadata": {
+        "lock_in_years": 1,
+        "early_termination_penalty": "10000"
+      }
+    },
+
+    // ---------- 車貸(已清償) ----------
+    {
+      "id": "01HXYZ0000000000000000LN03",
+      "type": "loan",
+      "subtype": "auto",
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "車貸 — 裕融",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "loan_metadata": {
+        "lock_in_years": 0,                                               // 無綁約
+        "early_termination_penalty": "0"
+      }
+    }
+  ],
+
+  "history_entries": [
+    // ====================================================================
+    // LN01 房貸:起貸(原條件)+ 月付(原條件)+ 轉貸(新條件)+ 月付(新條件)
+    // ====================================================================
+
+    // (1) 起貸 — 原條件
+    {
+      "id": "01HXYZ0000000000000000HE01",
+      "title": "起貸 — 中國信託",
+      "is_ongoing": true,                                                 // 整個貸款期間有效
+      "variability": false,
+      "sign": true,                                                       // 本金進入負債帳戶
+      "start_date": "2020-06-15",                                         // 起貸日
+      "end_date":   "2050-06-15",                                         // 到期日(30 年)
+      "from_account_id": null,                                            // 銀行(外部)
+      "to_account_id":   "01HXYZ0000000000000000LN01",
+      "base_account_id": "01HXYZ0000000000000000LN01",
+      "quantity": "1",
+      "amount":   "8000000",                                              // 起貸本金
+      "currency": "TWD",
+      "interest_rate": "0.0195",                                          // 1.95%
+      "frequency": "monthly",
+      "repayment_method": "equal_payment",                                // 本息均攤
+      "grace_period_months": 0,
+      "description": "原借款方:中國信託"
+    },
+
+    // (2) 月付款 — 原條件期間(2020-06 ~ 2025-07)
+    {
+      "id": "01HXYZ0000000000000000HE02",
+      "title": "月付 — 原房貸",
+      "is_ongoing": true,
+      "variability": false,                                               // 本息均攤,每期固定
+      "sign": false,                                                      // 還款減少負債
+      "start_date": "2020-07-15",                                         // 首期還款
+      "end_date":   "2025-07-15",                                         // 轉貸前最後一期
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000LN01",
+      "base_account_id": "01HXYZ0000000000000000LN01",
+      "quantity": "1",
+      "amount":   "29800",                                                // 月付金(由前端依本金/利率/期限/方式推算)
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // (3) 轉貸 — 新條件(supersede 舊條件)
+    {
+      "id": "01HXYZ0000000000000000HE03",
+      "title": "轉貸 — 國泰世華",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": true,                                                       // 新本金進入(實際上是條件重置)
+      "start_date": "2025-08-01",                                         // 新起貸日
+      "end_date":   "2050-08-01",                                         // 新到期日(25 年)
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000LN01",
+      "base_account_id": "01HXYZ0000000000000000LN01",
+      "quantity": "1",
+      "amount":   "7200000",                                              // 新起貸本金
+      "currency": "TWD",
+      "interest_rate": "0.0165",                                          // 1.65%(降息)
+      "frequency": "monthly",
+      "repayment_method": "equal_payment",
+      "grace_period_months": 0,
+      "description": "新借款方:國泰世華 / 還款日 1 號"
+    },
+
+    // (4) 月付款 — 新條件期間(2025-08 起)
+    {
+      "id": "01HXYZ0000000000000000HE04",
+      "title": "月付 — 轉貸後",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": false,
+      "start_date": "2025-09-01",                                         // 首期(新條件)
+      "end_date":   "2050-08-01",
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000LN01",
+      "base_account_id": "01HXYZ0000000000000000LN01",
+      "quantity": "1",
+      "amount":   "29400",                                                // 新月付金
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ====================================================================
+    // LN02 信貸:起貸 + 月付(進行中)
+    // ====================================================================
+
+    // (1) 起貸
+    {
+      "id": "01HXYZ0000000000000000HE05",
+      "title": "起貸 — 玉山信貸",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": true,
+      "start_date": "2024-03-01",
+      "end_date":   "2027-03-01",                                         // 3 年期
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000LN02",
+      "base_account_id": "01HXYZ0000000000000000LN02",
+      "quantity": "1",
+      "amount":   "500000",
+      "currency": "TWD",
+      "interest_rate": "0.0388",
+      "frequency": "monthly",
+      "repayment_method": "equal_payment",
+      "grace_period_months": 0,
+      "description": null
+    },
+
+    // (2) 月付款
+    {
+      "id": "01HXYZ0000000000000000HE06",
+      "title": "月付 — 玉山信貸",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": false,
+      "start_date": "2024-04-01",
+      "end_date":   "2027-03-01",
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000LN02",
+      "base_account_id": "01HXYZ0000000000000000LN02",
+      "quantity": "1",
+      "amount":   "14730",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ====================================================================
+    // LN03 車貸:起貸 + 月付(已結束)+ 全額清償
+    // ====================================================================
+
+    // (1) 起貸
+    {
+      "id": "01HXYZ0000000000000000HE07",
+      "title": "起貸 — 裕融車貸",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": true,
+      "start_date": "2022-01-10",
+      "end_date":   "2026-01-10",                                         // 4 年期(實際提前清償)
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000LN03",
+      "base_account_id": "01HXYZ0000000000000000LN03",
+      "quantity": "1",
+      "amount":   "600000",
+      "currency": "TWD",
+      "interest_rate": "0.0488",
+      "frequency": "monthly",
+      "repayment_method": "equal_payment",
+      "grace_period_months": 0,
+      "description": null
+    },
+
+    // (2) 月付款 — 至 2025-12 提前清償前
+    {
+      "id": "01HXYZ0000000000000000HE08",
+      "title": "月付 — 裕融車貸",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": false,
+      "start_date": "2022-02-10",
+      "end_date":   "2025-11-10",                                         // 提前清償前最後一期
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000LN03",
+      "base_account_id": "01HXYZ0000000000000000LN03",
+      "quantity": "1",
+      "amount":   "13780",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // (3) 全額清償(一次性)
+    {
+      "id": "01HXYZ0000000000000000HE09",
+      "title": "全額清償",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,
+      "start_date": "2025-12-20",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000LN03",
+      "base_account_id": "01HXYZ0000000000000000LN03",
+      "quantity": "1",
+      "amount":   "85000",                                                // 剩餘本金一次清償
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "提前清償剩餘本金"
+    }
+  ]
+}

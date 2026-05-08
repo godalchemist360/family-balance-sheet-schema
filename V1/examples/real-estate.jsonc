@@ -1,0 +1,42 @@
+// 房地產(成屋) — 含 2 筆租約 history
+{
+  "version": "1",                                                        // schema 版本
+  "account": [
+    {
+      "id": "01HXYZ0000000000000000RE01",                                 // account ULID
+      "type": "real_estate",                                              // 類型:成屋(資產)
+      "country": "TW",                                                    // ISO 3166-1 alpha-2 國家代碼
+      "currency": "TWD",                                                  // 主要計價幣別
+      "address": "台北市大安區仁愛路四段 100 號 5 樓",                       // 完整地址
+      "ownership": [                                                      // 持有人陣列(覆寫式,過戶時直接更新)
+        { "party_id": "par_ian",    "share": "0.50" },                    //   持有人 + 持分(總和 = 1.0)
+        { "party_id": "par_spouse", "share": "0.50" }
+      ],
+      "floor_area_sqm": "99.17",                                          // 樓地板面積(平方公尺,字串保 decimal)
+      "built_year": 2015,                                                 // 建成年(西元);屋齡用 (今年 - built_year) 算
+      "acquisition_date": "2020-06-15",                                   // 取得日期
+      "acquisition_price": { "amount": "25000000", "currency": "TWD" },   // 成交價(Money)
+      "valuation": { "amount": "32000000", "currency": "TWD" },           // 最近一次估值,覆寫式無歷史(Money)
+      "valuation_date": "2026-03-01",                                     // 估值日期
+      "converted_from_account_id": null                                   // 若由預售屋轉成屋而來,填原預售屋 account.id
+    }
+  ],
+  "histories": [
+    {
+      "id": "01HXYZ0000000000000000LE01",                                 // history ULID
+      "parents_id": "01HXYZ0000000000000000RE01",                         // 指向房子 account.id
+      "type": "lease",                                                    // 租約事件
+      "start_date": "2022-01-01",                                         // 起租日
+      "end_date": "2023-12-31",                                           // 結束日
+      "monthly_rent": { "amount": "55000", "currency": "TWD" }            // 月租金
+    },
+    {
+      "id": "01HXYZ0000000000000000LE02",
+      "parents_id": "01HXYZ0000000000000000RE01",
+      "type": "lease",
+      "start_date": "2024-02-01",
+      "end_date": "2026-01-31",
+      "monthly_rent": { "amount": "60000", "currency": "TWD" }
+    }
+  ]
+}

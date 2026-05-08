@@ -1,0 +1,233 @@
+// bond — 債券
+// V3 設計:account 含通用 10 欄 + 債券專屬(credit_rating_system / credit_rating_score)
+//         發行單位放 title 即可,不另設 issuer 欄位
+//         所有金額/交易/配息走 history_entries
+// subtype: government(政府債券) / corporate(公司債) / financial(金融債券)
+//
+// 結構假設:account = 「同一發行單位的債券組」(例:美國公債一組、台積電公司債一組)
+//          每一檔債券拆成「兩筆 history_entry」表達:
+//            (a) 一次性 — 買入紀錄價值(本金支出 / 取得張數 / 票面利率)
+//            (b) 持續性 — 每年(或每半年)配息收入(amount = 該檔每期配息固定金額)
+//          一次性 history(買入 / 賣出)的 start_date / end_date 紀錄該檔債券的「發行日 / 到期日」
+//          (前端會以不同方式解讀,非交易日);面額放在 description
+{
+  "version": "3",
+  "id":      "01HXYZ0000000000000000BL01",
+  "user_id": "usr_01HXYZ000000000000000USR",
+
+  "accounts": [
+    // ---------- 美國公債組 ----------
+    {
+      "id": "01HXYZ0000000000000000BD01",
+      "type": "bond",
+      "subtype": "government",                                            // 政府債券
+      "country": "US",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "美國公債",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "bond_metadata": {
+        "credit_rating_system": "sp",                                     // 評等系統:sp / moodys / fitch
+        "credit_rating_score": "AA+"                                      // 評等分數
+      }
+    },
+
+    // ---------- 台積電公司債組 ----------
+    {
+      "id": "01HXYZ0000000000000000BD02",
+      "type": "bond",
+      "subtype": "corporate",                                             // 公司債
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "台積電公司債",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "bond_metadata": {
+        "credit_rating_system": "sp",
+        "credit_rating_score": "AA-"
+      }
+    }
+  ],
+
+  "history_entries": [
+    // ====================================================================
+    // 美國 10Y 公債(BD01 旗下檔次 A):買入 + 配息收入(成對)
+    // 每期配息 = 10 張 × 1000(面額) × 0.0425 / 2 = 212.5 USD
+    // ====================================================================
+
+    // (a) 買入 — 一次性,紀錄價值
+    {
+      "id": "01HXYZ0000000000000000HE01",
+      "title": "買入 — 美國 10Y 公債",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出(錢減少)
+      "start_date": "2025-02-15",                                         // 一次性買入:start_date = 發行日
+      "end_date":   "2035-02-15",                                         // end_date = 到期日
+      "from_account_id": "01HXYZ0000000000000000SC02",                    // 來源:券商帳戶(USD)
+      "to_account_id":   "01HXYZ0000000000000000BD01",
+      "base_account_id": "01HXYZ0000000000000000BD01",
+      "quantity": "10",                                                   // 買入張數
+      "amount":   "980",                                                  // 每張買入價(實付)
+      "currency": "USD",
+      "interest_rate": "0.0425",                                          // 票面利率 4.25%
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "面額 1000"
+    },
+
+    // (b) 配息收入 — 持續性,每期固定金額
+    {
+      "id": "01HXYZ0000000000000000HE02",
+      "title": "配息 — 美國 10Y 公債",
+      "is_ongoing": true,
+      "variability": false,                                               // 該檔每期配息固定
+      "sign": true,                                                       // 配息收入(錢增加)
+      "start_date": "2025-08-15",                                         // 首次配息日
+      "end_date":   "2035-02-15",                                         // 到期日
+      "from_account_id": "01HXYZ0000000000000000BD01",
+      "to_account_id":   "01HXYZ0000000000000000SC02",
+      "base_account_id": "01HXYZ0000000000000000BD01",
+      "quantity": "1",
+      "amount":   "212.50",                                               // 每期配息(10 × 1000 × 0.0425 / 2)
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": "semi_annually",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "對應 HE01 持有部位"
+    },
+
+    // ====================================================================
+    // 美國 7Y 公債(BD01 旗下檔次 B):買入 + 配息收入(成對)
+    // 每期配息 = 5 張 × 1000 × 0.0400 / 2 = 100 USD
+    // ====================================================================
+
+    // (a) 買入
+    {
+      "id": "01HXYZ0000000000000000HE03",
+      "title": "買入 — 美國 7Y 公債",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出
+      "start_date": "2025-08-15",                                         // 發行日
+      "end_date":   "2032-08-15",                                         // 到期日
+      "from_account_id": "01HXYZ0000000000000000SC02",
+      "to_account_id":   "01HXYZ0000000000000000BD01",
+      "base_account_id": "01HXYZ0000000000000000BD01",
+      "quantity": "5",
+      "amount":   "990",
+      "currency": "USD",
+      "interest_rate": "0.0400",                                          // 票面利率 4.00%
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "面額 1000"
+    },
+
+    // (b) 配息收入
+    {
+      "id": "01HXYZ0000000000000000HE04",
+      "title": "配息 — 美國 7Y 公債",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": true,                                                       // 配息收入
+      "start_date": "2026-02-15",                                         // 首次配息(買入後)
+      "end_date":   "2032-08-15",
+      "from_account_id": "01HXYZ0000000000000000BD01",
+      "to_account_id":   "01HXYZ0000000000000000SC02",
+      "base_account_id": "01HXYZ0000000000000000BD01",
+      "quantity": "1",
+      "amount":   "100.00",                                               // 每期配息(5 × 1000 × 0.0400 / 2)
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": "semi_annually",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "對應 HE03 持有部位"
+    },
+
+    // ====================================================================
+    // 賣出 — 將 HE01 持有的 10 張中賣出 3 張
+    // 後續 HE02 的持續性配息應同步調整(由前端處理:拆分 / 編輯該筆 ongoing)
+    // ====================================================================
+    {
+      "id": "01HXYZ0000000000000000HE05",
+      "title": "賣出 — 美國 10Y 公債",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,                                                       // 本金回收(錢增加)
+      "start_date": "2025-02-15",                                         // 該檔發行日(沿用 HE01)
+      "end_date":   "2035-02-15",                                         // 該檔到期日
+      "from_account_id": "01HXYZ0000000000000000BD01",
+      "to_account_id":   "01HXYZ0000000000000000SC02",
+      "base_account_id": "01HXYZ0000000000000000BD01",
+      "quantity": "3",
+      "amount":   "985",
+      "currency": "USD",
+      "interest_rate": "0.0425",
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "面額 1000;對應 HE01 賣出 3 張(HE02 配息金額前端同步調整)"
+    },
+
+    // ====================================================================
+    // 台積電 5Y 公司債(BD02):買入 + 配息收入(成對)
+    // 每年配息 = 20 張 × 100000 × 0.0185 = 37000 TWD
+    // ====================================================================
+
+    // (a) 買入
+    {
+      "id": "01HXYZ0000000000000000HE06",
+      "title": "買入 — 台積電 5Y 公司債",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出
+      "start_date": "2024-11-15",                                         // 發行日
+      "end_date":   "2029-11-15",                                         // 到期日
+      "from_account_id": "01HXYZ0000000000000000SC01",                    // 來源:台股券商
+      "to_account_id":   "01HXYZ0000000000000000BD02",
+      "base_account_id": "01HXYZ0000000000000000BD02",
+      "quantity": "20",
+      "amount":   "100000",
+      "currency": "TWD",
+      "interest_rate": "0.0185",                                          // 票面利率 1.85%
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "面額 100000"
+    },
+
+    // (b) 配息收入
+    {
+      "id": "01HXYZ0000000000000000HE07",
+      "title": "配息 — 台積電 5Y 公司債",
+      "is_ongoing": true,
+      "variability": false,
+      "sign": true,                                                       // 配息收入
+      "start_date": "2025-11-15",                                         // 首次配息
+      "end_date":   "2029-11-15",
+      "from_account_id": "01HXYZ0000000000000000BD02",
+      "to_account_id":   "01HXYZ0000000000000000SC01",
+      "base_account_id": "01HXYZ0000000000000000BD02",
+      "quantity": "1",
+      "amount":   "37000",                                                // 年配息(20 × 100000 × 0.0185)
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "annually",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "對應 HE06 持有部位"
+    }
+  ]
+}

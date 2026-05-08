@@ -1,0 +1,58 @@
+// 債券 — 美國公債(account = 發行單位層級的「組」),含 2 筆買入 + 1 筆賣出
+{
+  "version": "1",
+  "account": [
+    {
+      "id": "01HXYZ0000000000000000BD01",                                 // account ULID
+      "type": "bond",                                                     // 類型:債券(資產)
+      "name": "美國公債",                                                  // 該組名稱
+      "issuer": "U.S. Department of the Treasury",                        // 發行單位
+      "country": "US",                                                    // 國家
+      "currency": "USD",                                                  // 計價幣別
+      "bond_type": "government",                                          // 債券類型(政府公債)
+      "credit_rating_system": "sp",                                       // 評等系統(S&P)
+      "credit_rating_score": "AA+"                                        // 評等分數(自由字串,格式依 system 而定)
+    }
+  ],
+  "histories": [
+    {
+      "id": "01HXYZ0000000000000000BB01",                                 // history ULID
+      "parents_id": "01HXYZ0000000000000000BD01",                         // 指向 account.id
+      "type": "buy",                                                      // 買入交易
+      "trade_date": "2025-03-15",                                         // 交易日
+      "quantity": 10,                                                     // 買入張數
+      "unit_face_value": { "amount": "1000", "currency": "USD" },         // 每張面額
+      "unit_price":      { "amount":  "980", "currency": "USD" },         // 每張買入價(實付,折/溢價皆可)
+      "issue_date": "2025-02-15",                                         // 該檔債券發行日(識別用)
+      "maturity_date": "2035-02-15",                                      // 該檔債券到期日(識別用)
+      "coupon_rate": "0.0425",                                            // 票面利率(4.25%)
+      "coupon_frequency": "semi_annual"                                   // 配息頻率
+    },
+    {
+      "id": "01HXYZ0000000000000000BB02",
+      "parents_id": "01HXYZ0000000000000000BD01",
+      "type": "buy",
+      "trade_date": "2026-01-10",
+      "quantity": 5,
+      "unit_face_value": { "amount": "1000", "currency": "USD" },
+      "unit_price":      { "amount":  "990", "currency": "USD" },
+      "issue_date": "2025-08-15",
+      "maturity_date": "2032-08-15",
+      "coupon_rate": "0.0400",
+      "coupon_frequency": "semi_annual"
+    },
+    {
+      "id": "01HXYZ0000000000000000BS01",                                 // history ULID
+      "parents_id": "01HXYZ0000000000000000BD01",
+      "type": "sell",                                                     // 賣出交易
+      "trade_date": "2026-04-01",
+      "quantity": 3,                                                      // 賣出張數
+      "unit_face_value": { "amount": "1000", "currency": "USD" },         // 與對應 buy 一致(用於識別)
+      "unit_price":      { "amount":  "985", "currency": "USD" },         // 每張賣出價
+      "issue_date": "2025-02-15",                                         // 對應 BB01(賣的是哪一檔)
+      "maturity_date": "2035-02-15",
+      "coupon_rate": "0.0425",
+      "coupon_frequency": "semi_annual"
+    }
+  ]
+}

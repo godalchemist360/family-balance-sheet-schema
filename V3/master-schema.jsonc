@@ -1,0 +1,156 @@
+// =====================================================================
+// 家庭資產負債表 — 完整 Schema 父物件 (V3)
+// =====================================================================
+// 此檔不對應任何單一產品,而是把所有欄位攤平展示,每個欄位後方註明:
+//   - 用途
+//   - 哪些 type / 子分類會用到
+//
+// 實際存檔時,每個 account 物件只會包含「該 type 對應」的欄位子集;
+// 每個 history_entry 一律使用同一組通用欄位(無 metadata 拆分)。
+//
+// V3 主要設計原則(相對 V2):
+//   - 根層級加入 id / user_id;account → accounts;histories → history_entries
+//   - account 只放「物件本身的屬性」(不變屬性);所有金額相關都進 history_entries
+//   - account 通用 10 欄 + 各 type 專屬欄位放在 *_metadata 子物件
+//       (real_estate_metadata / bond_metadata / fund_metadata / loan_metadata)
+//       insurance / securities / deposit_account 無專屬欄位,不需 metadata
+//   - history_entry 不分 type,以 title + sign + variability + from/to/base 表達行為
+//   - sign 採「家庭淨資產角度」:可動用現金 + 投資資產綜合 +/- 方向
+//       投入本金 / 還款 / 支出 / 出金 → false
+//       本金回收 / 收入 / 收益 / 入金 → true
+//   - variability:金額是否隨本金/績效浮動(true=浮動 / false=固定)
+//
+// 涵蓋 type:
+//   1. real_estate          (subtype: existing_house / presale)
+//   2. insurance            (subtype: participating / investment_linked /
+//                                    whole_life / endowment / annuity)
+//   3. bond                 (subtype: government / corporate / financial)
+//   4. fund                 (subtype: equity 等;以基金實際分類為準)
+//   5. securities           (subtype: mixed 等;以券商戶性質區分)
+//   6. loan                 (subtype: mortgage / auto / personal / student /
+//                                    credit_card_revolving / margin / private)
+//   7. deposit_account      (subtype: checking / savings / time_deposit /
+//                                    foreign_currency)
+// =====================================================================
+
+{
+  // ===================================================================
+  // 根層級(對應 Balance.cs)
+  // ===================================================================
+  
+  "id":      "01HXYZ0000000000000000BL01",                      // 這份 balance 的 ULID
+  "user_id": "usr_01HXYZ000000000000000USR",                    // User 外鍵
+
+  // ===================================================================
+  // accounts[] — 每筆代表一個資產 / 負債物件
+  // (一棟房、一張保單、一個券商戶、一筆貸款…等)
+  // ===================================================================
+  "accounts": [
+    {
+      // ---------- 通用 10 欄(所有 type 都有) ----------
+      "id": "01HXYZ0000000000000000XX01",                       // ULID(26 字元 Crockford Base32,時間可排序)
+      "type": "real_estate",                                    // 大類 enum
+                                                                //   real_estate / insurance / bond / fund /
+                                                                //   securities / loan / deposit_account
+      "sub_type": "existing_house",                              // 子分類 enum,合法值依 type 而異
+      "country_id": "TW",                                          // 國家 ISO 3166-1 alpha-2
+      "yourtime_product_id": null,                              // YourTime 商品關聯(佔位欄位)
+      "title": "仁愛路自住宅",                                   // 顯示名稱(自由輸入)
+      "description": "5 樓",                                     // 描述 / 備註(自由輸入)
+      "ownership": [                                            // 持有人陣列(覆寫式,過戶/贈與直接覆寫)
+        { "name": "par_ian",    "share": "0.50","user_id": "usr_01HXYZ000000000000000USRpar_ian" },          //   share: 持分比例(decimal),總和應為 1.0
+        { "name": "par_spouse", "share": "0.50","user_id": "usr_01HXYZ000000000000000USRpar_spouse" }
+      ],
+
+      // ---------- real_estate 專屬 metadata ----------
+      "real_estate_metadata": {
+        "address": "台北市大安區仁愛路四段 100 號 5 樓",          // 完整地址
+        "floor_area_sqm": "99.17",                              // 樓地板面積(平方公尺,decimal as string)
+        "status": "active",                                     // 狀態 enum
+                                                                //   existing_house: active / sold
+                                                                //   presale:        active / paid_off / converted
+        "built_year": 2015,                                     // 建成年(西元整數;屋齡 = 今年 − built_year) — existing_house
+        "developer": null                                       // 建商名稱 — presale
+      },
+
+      // ---------- bond 專屬 metadata ----------
+      "bond_metadata": {
+        "credit_rating_system": "sp",                           // 評等系統 enum:sp / moodys / fitch
+        "credit_rating_score": "AA+"                            // 評等分數(自由字串,格式依 system)
+      },
+
+      // ---------- fund 專屬 metadata ----------
+      "fund_metadata": {
+        "code": "LU0099574567",                                 // 基金代碼(各國格式不同,自由字串)
+        "risk_level": "RR4"                                     // 風險等級 enum:RR1 ~ RR5
+      },
+
+      // ---------- loan 專屬 metadata ----------
+      "loan_metadata": {
+        "lock_in_years": 3,                                     // 綁約年限(年)
+        "early_termination_penalty": "200000"                   // 違約金金額(decimal as string,幣別同 loan 主幣別)
+      }
+      // insurance / securities / deposit_account 無專屬欄位,無 metadata 子物件
+    }
+  ],
+
+  // ===================================================================
+  // history_entries[] — 變動屬性 / 事件紀錄
+  // 透過 from_account_id / to_account_id / base_account_id 關聯 account.id
+  // 同一組欄位涵蓋所有事件(收入 / 支出 / 買賣 / 還款 / 配息 / 轉貸 …)
+  // ===================================================================
+  "history_entries": [
+    {
+      "id": "01HXYZ0000000000000000HE01",                       // history_entry 自身 ULID
+
+      // ---------- 行為描述 ----------
+      "title": "租約 — 第二任房客",                               // 自由輸入(取代 type;前端用此呈現)
+      "description": "每月 10 號收款",                            // 描述 / 備註(自由輸入)
+
+      // ---------- 性質旗標 ----------
+      "is_ongoing": true,                                       // 持續性 vs 一次性
+                                                                //   true  = 持續(租約 / 月付 / 配息 / 起貸…)
+                                                                //   false = 一次性(購屋 / 買入 / 賣出 / 提領 / 全額清償…)
+      "variability": false,                                     // 金額是否隨本金 / 績效浮動
+                                                                //   true  = 浮動(活儲利息、配息、本金均攤月付…)
+                                                                //   false = 固定(固定月租、本息均攤月付、定存固定利率…)
+      "sign": true,                                             // 對家庭淨資產的 +/- 方向
+                                                                //   true  = 錢增加(收入 / 收益 / 配息 / 賣出 / 贖回 / 入金 / 起貸)
+                                                                //   false = 錢減少(支出 / 投入本金 / 還款 / 出金 / 清償)
+
+      // ---------- 時間 ----------
+      "start_date": "2024-02-01",                               // 起始日 / 發生日 / 一次性事件日期
+                                                                //   bond 一次性買賣特殊:start_date = 該檔債券發行日
+      "end_date":   "2026-01-31",                               // 結束日(is_ongoing=true 時填)
+                                                                //   bond 一次性買賣特殊:end_date = 該檔債券到期日
+
+      // ---------- 關聯 account ----------
+      "from_account_id": null,                                  // 金流來源 account.id(null = 外部世界 / 不適用)
+      "to_account_id":   "01HXYZ0000000000000000RE01",          // 金流去向 account.id(null = 外部世界 / 不適用)
+      "base_account_id": "01HXYZ0000000000000000RE01",          // 此 history 主要歸屬的 account(查詢 / 統計用)
+
+      // ---------- 金額 / 數量 ----------
+      "quantity": "1",                                          // 數量(string decimal):無張/單位概念時填 "1"
+                                                                //   債券=張數、基金=單位數、股票=股數
+      "amount":   "60000",                                      // 單筆金額(string decimal)
+                                                                //   總金額視語意:可為「每單位價」× quantity
+                                                                //   或一次性事件的整筆金額
+                                                                //   TWD / USD / EUR / JPY / GBP / AUD / CAD / CHF / CNY / HKD
+
+      // ---------- 利率 / 頻率 / 還款 ----------
+      "interest_rate": "0.0425",                                // 年利率(decimal):票面利率 / 貸款利率 / 牌告利率
+      "frequency": "monthly",                                   // 觸發頻率 enum
+                                                                //   daily / weekly / biweekly / monthly /
+                                                                //   quarterly / semi_annually / annually
+      "repayment_method": "equal_payment",                      // 還款方式 enum — 貸款相關
+                                                                //   equal_payment    本息均攤
+                                                                //   equal_principal  本金均攤
+      "grace_period_months": 0,                              // 寬限期月數(只繳息) — 貸款相關
+                                                                //   月付金可由 amount(本金) + interest_rate +
+                                                                //   repayment_method + 期間 + grace_period_months 推算
+      "排除時間":[
+        "2024-02-10", "2024-02-11", "2024-02-12"                // 排除日(不觸發事件的特例日期,如假日)
+       ]
+    }
+  ]
+}

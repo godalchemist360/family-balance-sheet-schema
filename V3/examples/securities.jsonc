@@ -1,0 +1,220 @@
+// securities — 證券戶
+// V3 設計:account 僅 10 個通用欄位,所有金額/事件走 history_entries
+//         每檔個股 / ETF 比照 bond:一次性買入紀錄價值 + 持續性配息(若有)
+//         入金 / 出金 / 賣出皆獨立 history_entry
+//
+// subtype 用券商性質區分(此處示意 mixed = 綜合戶;可依需要調整)
+{
+  "version": "3",
+  "id":      "01HXYZ0000000000000000BL01",
+  "user_id": "usr_01HXYZ000000000000000USR",
+
+  "accounts": [
+    {
+      "id": "01HXYZ0000000000000000SC01",
+      "type": "securities",
+      "subtype": "mixed",
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "永豐金證券 — TWD 綜合戶",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ]
+    },
+    {
+      "id": "01HXYZ0000000000000000SC02",
+      "type": "securities",
+      "subtype": "mixed",
+      "country": "US",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "Firstrade — USD 海外戶",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ]
+    }
+  ],
+
+  "history_entries": [
+    // ---------- SC01:開戶入金 ----------
+    {
+      "id": "01HXYZ0000000000000000HE01",
+      "title": "開戶首次入金",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,                                                       // 進入券商
+      "start_date": "2020-05-15",
+      "end_date": null,
+      "from_account_id": null,                                            // 從外部銀行帳戶
+      "to_account_id":   "01HXYZ0000000000000000SC01",
+      "base_account_id": "01HXYZ0000000000000000SC01",
+      "quantity": "1",
+      "amount":   "500000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- SC01:後續入金 ----------
+    {
+      "id": "01HXYZ0000000000000000HE02",
+      "title": "加碼入金",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,
+      "start_date": "2022-03-20",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000SC01",
+      "base_account_id": "01HXYZ0000000000000000SC01",
+      "quantity": "1",
+      "amount":   "1000000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- SC01:買入 0050 ETF(一次性) ----------
+    {
+      "id": "01HXYZ0000000000000000HE03",
+      "title": "買入 — 元大台灣 50(0050)",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 證券戶現金 → 持股(視為流出現金部位)
+      "start_date": "2022-04-10",
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000SC01",
+      "to_account_id":   "01HXYZ0000000000000000SC01",                    // 同一證券戶內變動(現金 → 持股)
+      "base_account_id": "01HXYZ0000000000000000SC01",
+      "quantity": "1000",                                                 // 1000 股
+      "amount":   "135.50",                                               // 每股買入價
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "0050"
+    },
+
+    // ---------- SC01:0050 配息(持續性) ----------
+    {
+      "id": "01HXYZ0000000000000000HE04",
+      "title": "配息 — 元大台灣 50(0050)",
+      "is_ongoing": true,
+      "variability": true,                                                // 每期金額浮動
+      "sign": true,                                                       // 配息進入證券戶現金
+      "start_date": "2022-07-15",                                         // 首次配息
+      "end_date": null,
+      "from_account_id": null,                                            // 由發行人配發(視為外部)
+      "to_account_id":   "01HXYZ0000000000000000SC01",
+      "base_account_id": "01HXYZ0000000000000000SC01",
+      "quantity": "1",
+      "amount":   "3500",                                                 // 最近一期參考值
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "semi_annually",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "0050;每期金額隨配息政策"
+    },
+
+    // ---------- SC01:賣出部分 0050(一次性) ----------
+    {
+      "id": "01HXYZ0000000000000000HE05",
+      "title": "賣出 — 0050(部分)",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,                                                       // 持股 → 證券戶現金
+      "start_date": "2025-01-05",
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000SC01",
+      "to_account_id":   "01HXYZ0000000000000000SC01",
+      "base_account_id": "01HXYZ0000000000000000SC01",
+      "quantity": "300",
+      "amount":   "168.20",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "0050"
+    },
+
+    // ---------- SC01:出金 ----------
+    {
+      "id": "01HXYZ0000000000000000HE06",
+      "title": "出金至銀行",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 流出證券戶
+      "start_date": "2025-09-10",
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000SC01",
+      "to_account_id":   null,                                            // 至外部銀行
+      "base_account_id": "01HXYZ0000000000000000SC01",
+      "quantity": "1",
+      "amount":   "250000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "支應裝潢費"
+    },
+
+    // ---------- SC02:開戶入金 ----------
+    {
+      "id": "01HXYZ0000000000000000HE07",
+      "title": "開戶首次入金",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,
+      "start_date": "2022-08-15",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000SC02",
+      "base_account_id": "01HXYZ0000000000000000SC02",
+      "quantity": "1",
+      "amount":   "60000",
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- SC02:買入 AAPL(一次性) ----------
+    {
+      "id": "01HXYZ0000000000000000HE08",
+      "title": "買入 — Apple(AAPL)",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,
+      "start_date": "2022-09-01",
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000SC02",
+      "to_account_id":   "01HXYZ0000000000000000SC02",
+      "base_account_id": "01HXYZ0000000000000000SC02",
+      "quantity": "100",
+      "amount":   "155.40",
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "AAPL"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+// fund — 基金
+// V3 設計:account = 10 通用欄位 + 基金專屬(code / risk_level)
+//         所有金額/交易/配息走 history_entries
+{
+  "version": "3",
+  "id":      "01HXYZ0000000000000000BL01",
+  "user_id": "usr_01HXYZ000000000000000USR",
+
+  "accounts": [
+    {
+      "id": "01HXYZ0000000000000000FD01",
+      "type": "fund",
+      "subtype": "equity",                                                // 子分類(此處用股票型示意)
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "富達全球科技基金",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "fund_metadata": {
+        "code": "LU0099574567",                                           // 基金代碼(各國格式不同,自由字串)
+        "risk_level": "RR4"                                               // 風險等級(RR1 ~ RR5)
+      }
+    }
+  ],
+
+  "history_entries": [
+    // ---------- 申購 1 ----------
+    {
+      "id": "01HXYZ0000000000000000HE01",
+      "title": "申購 — 第一次",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出(錢減少)
+      "start_date": "2024-01-15",
+      "end_date": null,
+      "from_account_id": null,                                            // 從外部銀行帳戶
+      "to_account_id":   "01HXYZ0000000000000000FD01",
+      "base_account_id": "01HXYZ0000000000000000FD01",
+      "quantity": "1000.000",                                             // 申購單位數
+      "amount":   "10.50",                                                // 每單位申購價(已含手續費)
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- 申購 2 ----------
+    {
+      "id": "01HXYZ0000000000000000HE02",
+      "title": "申購 — 加碼",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 本金支出
+      "start_date": "2024-09-20",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000FD01",
+      "base_account_id": "01HXYZ0000000000000000FD01",
+      "quantity": "523.456",
+      "amount":   "10.85",
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- 配息(持續性,變動金額隨基金績效) ----------
+    {
+      "id": "01HXYZ0000000000000000HE03",
+      "title": "配息收入",
+      "is_ongoing": true,
+      "variability": true,                                                // 每期金額浮動
+      "sign": true,                                                       // 配息收入(錢增加)
+      "start_date": "2024-04-15",                                         // 首次配息
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000FD01",
+      "to_account_id":   null,                                            // 至外部
+      "base_account_id": "01HXYZ0000000000000000FD01",
+      "quantity": "1",
+      "amount":   "150.00",                                               // 最近一期參考值
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": "quarterly",                                           // 季配息
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "金額隨基金配息政策變動"
+    },
+
+    // ---------- 贖回 ----------
+    {
+      "id": "01HXYZ0000000000000000HE04",
+      "title": "贖回部分單位",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,                                                       // 本金回收(錢增加)
+      "start_date": "2026-03-10",
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000FD01",
+      "to_account_id":   null,                                            // 提至外部
+      "base_account_id": "01HXYZ0000000000000000FD01",
+      "quantity": "200.000",
+      "amount":   "11.20",
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    }
+  ]
+}

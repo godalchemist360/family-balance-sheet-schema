@@ -1,0 +1,214 @@
+// deposit_account — 存款帳戶
+// V3 設計:account 僅含 10 個通用欄位,所有金額/事件走 history_entries
+// subtype: checking(活期) / savings(儲蓄) / time_deposit(定存) / foreign_currency(外幣)
+{
+  "version": "3",
+  "id":      "01HXYZ0000000000000000BL01",
+  "user_id": "usr_01HXYZ000000000000000USR",
+
+  "accounts": [
+    // ---------- 活期存款 ----------
+    {
+      "id": "01HXYZ0000000000000000DA01",
+      "type": "deposit_account",
+      "subtype": "checking",
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "永豐銀行 — 活儲主帳戶",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ]
+    },
+
+    // ---------- 定存 ----------
+    {
+      "id": "01HXYZ0000000000000000DA02",
+      "type": "deposit_account",
+      "subtype": "time_deposit",
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "中國信託 — 1 年期定存",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ]
+    },
+
+    // ---------- 外幣帳戶 ----------
+    {
+      "id": "01HXYZ0000000000000000DA03",
+      "type": "deposit_account",
+      "subtype": "foreign_currency",
+      "country": "TW",
+      "linked_account_ids": [],
+      "documents": [],
+      "yourtime_product_id": null,
+      "title": "玉山銀行 — USD 外幣帳戶",
+      "description": null,
+      "ownership": [
+        { "party_id": "par_ian", "share": "1.00" }
+      ]
+    }
+  ],
+
+  "history_entries": [
+    // ---------- DA01 開戶首存 ----------
+    {
+      "id": "01HXYZ0000000000000000HE01",
+      "title": "開戶首存",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,                                                       // 進入追蹤範圍(錢進來)
+      "start_date": "2018-04-10",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000DA01",
+      "base_account_id": "01HXYZ0000000000000000DA01",
+      "quantity": "1",
+      "amount":   "100000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": null
+    },
+
+    // ---------- DA01 薪資轉入(持續性,固定金額) ----------
+    {
+      "id": "01HXYZ0000000000000000HE02",
+      "title": "薪資轉入",
+      "is_ongoing": true,
+      "variability": false,                                               // 月薪固定
+      "sign": true,                                                       // 收入(淨資產 +)
+      "start_date": "2020-01-05",                                         // 首次入帳
+      "end_date": null,
+      "from_account_id": null,                                            // 雇主(外部)
+      "to_account_id":   "01HXYZ0000000000000000DA01",
+      "base_account_id": "01HXYZ0000000000000000DA01",
+      "quantity": "1",
+      "amount":   "85000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "每月 5 號入帳"
+    },
+
+    // ---------- DA01 活儲利息(持續性,變動金額) ----------
+    {
+      "id": "01HXYZ0000000000000000HE03",
+      "title": "活儲利息",
+      "is_ongoing": true,
+      "variability": true,                                                // 隨餘額浮動
+      "sign": true,                                                       // 利息收入
+      "start_date": "2018-07-21",                                         // 首次計息
+      "end_date": null,
+      "from_account_id": null,                                            // 銀行配發(外部)
+      "to_account_id":   "01HXYZ0000000000000000DA01",
+      "base_account_id": "01HXYZ0000000000000000DA01",
+      "quantity": "1",
+      "amount":   "350",                                                  // 最近一期參考值
+      "currency": "TWD",
+      "interest_rate": "0.0008",                                          // 活儲牌告利率(0.08%)
+      "frequency": "semi_annually",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "金額隨平均餘額浮動"
+    },
+
+    // ---------- DA01 → DA02 開立定存(內部移轉) ----------
+    {
+      "id": "01HXYZ0000000000000000HE04",
+      "title": "開立定存",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": false,                                                      // 對活儲帳戶錢減少;對淨資產持平
+      "start_date": "2024-06-01",
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000DA01",
+      "to_account_id":   "01HXYZ0000000000000000DA02",
+      "base_account_id": "01HXYZ0000000000000000DA02",
+      "quantity": "1",
+      "amount":   "500000",
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "從活儲撥入定存"
+    },
+
+    // ---------- DA02 定存利息(持續性,固定;到期日 = end_date) ----------
+    {
+      "id": "01HXYZ0000000000000000HE05",
+      "title": "定存利息",
+      "is_ongoing": true,
+      "variability": false,                                               // 約定固定利率
+      "sign": true,
+      "start_date": "2024-06-01",                                         // 起存日
+      "end_date":   "2025-06-01",                                         // 到期日
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000DA02",
+      "base_account_id": "01HXYZ0000000000000000DA02",
+      "quantity": "1",
+      "amount":   "8500",                                                 // 月配息(若到期一次給:用 frequency=annually)
+      "currency": "TWD",
+      "interest_rate": "0.0170",                                          // 1.70%
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "1 年期月配息;到期解約後本金回流 DA01"
+    },
+
+    // ---------- DA01 日常支出(持續性,變動) ----------
+    {
+      "id": "01HXYZ0000000000000000HE06",
+      "title": "日常生活支出",
+      "is_ongoing": true,
+      "variability": true,                                                // 每月浮動
+      "sign": false,                                                      // 支出(淨資產 -)
+      "start_date": "2020-02-01",
+      "end_date": null,
+      "from_account_id": "01HXYZ0000000000000000DA01",
+      "to_account_id":   null,                                            // 至外部
+      "base_account_id": "01HXYZ0000000000000000DA01",
+      "quantity": "1",
+      "amount":   "35000",                                                // 平均月支出
+      "currency": "TWD",
+      "interest_rate": null,
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "餐飲、交通、水電…等綜合"
+    },
+
+    // ---------- DA03 換匯(內部移轉:TWD → USD) ----------
+    {
+      "id": "01HXYZ0000000000000000HE07",
+      "title": "換匯入金 — USD",
+      "is_ongoing": false,
+      "variability": false,
+      "sign": true,                                                       // 從家庭外換入(進入 USD 帳戶)
+      "start_date": "2024-11-15",
+      "end_date": null,
+      "from_account_id": null,                                            // 換匯來源(可視為外部)
+      "to_account_id":   "01HXYZ0000000000000000DA03",
+      "base_account_id": "01HXYZ0000000000000000DA03",
+      "quantity": "1",
+      "amount":   "5000",                                                 // 換得 USD 金額
+      "currency": "USD",
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "description": "TWD 162,000 換入 USD 5,000(匯率 32.4)"
+    }
+  ]
+}

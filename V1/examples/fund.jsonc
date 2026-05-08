@@ -1,0 +1,49 @@
+// 基金 — 富達全球科技基金(一檔基金 = 一個 account),含 2 筆申購 + 1 筆贖回
+{
+  "version": "1",
+  "account": [
+    {
+      "id": "01HXYZ0000000000000000FD01",                                 // account ULID
+      "type": "fund",                                                     // 類型:基金(資產);ETF 不在此 type
+      "name": "富達全球科技基金",                                            // 基金名稱
+      "code": "LU0099574567",                                             // 基金代碼(各國格式不同,自由字串)
+      "issuer": "富達投信",                                                // 基金公司
+      "country": "TW",                                                    // 國家
+      "currency": "USD",                                                  // 計價幣別
+      "distribution_type": "distributing",                                // 配息類型(配息型)
+      "risk_level": "RR4",                                                // 風險等級(RR1~RR5)
+      "management_fee_rate": "0.015",                                     // 年管理費率(1.5%)
+      "estimated_annual_return_rate": "0.08",                             // 預估年投報率(8%)
+      "dividend_frequency": "quarterly",                                  // 配息頻率(累積型留空)
+      "dividend_amount": { "amount": "0.50", "currency": "USD" },         // 每次配息金額(每單位)
+      "dividend_start_date": "2023-01-15",                                // 配息起始日
+      "dividend_end_date": "2050-01-15"                                   // 配息結束日
+    }
+  ],
+  "histories": [
+    {
+      "id": "01HXYZ0000000000000000FB01",                                 // history ULID
+      "parents_id": "01HXYZ0000000000000000FD01",                         // 指向基金 account.id
+      "type": "buy",                                                      // 申購
+      "trade_date": "2024-01-15",                                         // 申購日
+      "quantity": "1000.000",                                             // 申購單位數(string decimal,可含小數)
+      "unit_price": { "amount": "10.50", "currency": "USD" }              // 每單位申購價(已含手續費)
+    },
+    {
+      "id": "01HXYZ0000000000000000FB02",
+      "parents_id": "01HXYZ0000000000000000FD01",
+      "type": "buy",
+      "trade_date": "2024-09-20",
+      "quantity": "523.456",
+      "unit_price": { "amount": "10.85", "currency": "USD" }
+    },
+    {
+      "id": "01HXYZ0000000000000000FS01",
+      "parents_id": "01HXYZ0000000000000000FD01",
+      "type": "sell",                                                     // 贖回
+      "trade_date": "2026-03-10",
+      "quantity": "200.000",
+      "unit_price": { "amount": "11.20", "currency": "USD" }
+    }
+  ]
+}

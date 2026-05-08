@@ -1,0 +1,54 @@
+// 保單 — 分紅儲蓄險,含 3 筆繳費 history
+{
+  "version": "1",
+  "account": [
+    {
+      "id": "01HXYZ0000000000000000IN01",                                 // account ULID
+      "type": "insurance",                                                // 類型:保單(資產;僅納入有現金價值者)
+      "country": "TW",                                                    // 國家
+      "currency": "TWD",                                                  // 計價幣別
+      "insurance_type": "participating",                                  // 保單類型 enum(分紅型)
+      "insurer": "國泰人壽",                                                // 保險公司
+      "ownership": [                                                      // 持有人(要保人)
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "policy_start_date": "2020-01-15",                                  // 保單起始日
+      "premium_payment_years": 6,                                         // 繳費期間總年數
+      "premium_frequency": "annual",                                      // 繳費頻率
+      "premium_amount": { "amount": "200000", "currency": "TWD" },        // 每次繳費金額
+      "snapshot_value": { "amount": "1250000", "currency": "TWD" },       // 當前總值快照(覆寫式)
+      "snapshot_date": "2026-03-01",                                      // 快照日期
+      "estimated_annual_return_rate": "0.025",                            // 預估年投報率(2.5%);前端據此 + 時間差推算現值
+      "dividend_frequency": "annual",                                     // 配息頻率(無配息可留空)
+      "dividend_amount": { "amount": "30000", "currency": "TWD" },        // 每次配息金額
+      "dividend_start_date": "2026-01-15",                                // 配息起始日
+      "dividend_end_date": "2050-01-15"                                   // 配息結束日
+    }
+  ],
+  "histories": [
+    {
+      "id": "01HXYZ0000000000000000PM01",                                 // history ULID
+      "parents_id": "01HXYZ0000000000000000IN01",                         // 指向保單 account.id
+      "type": "premium_payment",                                          // 繳費事件
+      "paid_at": "2020-01-15",                                            // 繳費日
+      "amount": { "amount": "200000", "currency": "TWD" },                // 該次繳費金額(通常 = account.premium_amount)
+      "note": "第 1 期"                                                    // 備註
+    },
+    {
+      "id": "01HXYZ0000000000000000PM02",
+      "parents_id": "01HXYZ0000000000000000IN01",
+      "type": "premium_payment",
+      "paid_at": "2021-01-15",
+      "amount": { "amount": "200000", "currency": "TWD" },
+      "note": "第 2 期"
+    },
+    {
+      "id": "01HXYZ0000000000000000PM03",
+      "parents_id": "01HXYZ0000000000000000IN01",
+      "type": "premium_payment",
+      "paid_at": "2022-01-15",
+      "amount": { "amount": "200000", "currency": "TWD" },
+      "note": "第 3 期"
+    }
+  ]
+}

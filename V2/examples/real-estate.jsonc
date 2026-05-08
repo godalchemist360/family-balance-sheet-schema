@@ -1,0 +1,144 @@
+// 房地產 — 同時示範成屋(existing_house)+ 預售屋(presale)兩個 subtype
+// 預售屋 LN→繳清→轉成屋的關聯透過 linked_account_ids 表達
+{
+  "version": "2",
+  "account": [
+    // ---------- 成屋 ----------
+    {
+      "id": "01HXYZ0000000000000000RE01",                                  // account ULID
+      "type": "real_estate",                                                // 大類:房地產
+      "subtype": "existing_house",                                          // 子分類:成屋(資產)
+      "country": "TW",                                                      // 國家
+      "linked_account_ids": [],                                             // 無關聯帳戶(若由預售屋轉來則填原預售屋 id)
+      "documents": [],                                                      // 附件
+      "yourtime_product": null,                                             // 商品關聯佔位
+      "note": null,                                                         // 備註
+      "address": "台北市大安區仁愛路四段 100 號 5 樓",                       // 完整地址
+      "floor_area_sqm": "99.17",                                            // 樓地板面積(平方公尺)
+      "start_date": "2020-06-15",                                           // 取得日
+      "ownership": [                                                        // 持有人
+        { "party_id": "par_ian",    "share": "0.50" },
+        { "party_id": "par_spouse", "share": "0.50" }
+      ],
+      "initial_amount": { "amount": "25000000", "currency": "TWD" },        // 起始金額(成交價)
+      "current_value":  { "amount": "32000000", "currency": "TWD" },        // 現值(覆寫式)
+      "current_value_date": "2026-03-01",                                   // 現值更新時間
+      "status": "active",                                                   // 狀態:持有中
+      "paid_off_date": null,                                                // 不適用
+      "sold_date": null,                                                    // 未售出
+      "built_year": 2015                                                    // 建成年(屋齡 = 今年 − built_year)
+    },
+
+    // ---------- 預售屋 ----------
+    {
+      "id": "01HXYZ0000000000000000PS01",                                   // account ULID
+      "type": "real_estate",
+      "subtype": "presale",                                                 // 子分類:預售屋(負債)
+      "country": "TW",
+      "linked_account_ids": [],                                             // 繳清交屋後填入新成屋 id
+      "documents": [],
+      "yourtime_product": null,
+      "note": null,
+      "address": "新北市新莊區中央路 200 號(預售案:某某帝寶)",                // 物件地址
+      "floor_area_sqm": "82.50",
+      "start_date": "2024-09-10",                                           // 合約簽訂日
+      "ownership": [                                                        // 持有人(預售階段是否需要待後續討論,先填)
+        { "party_id": "par_ian", "share": "1.00" }
+      ],
+      "initial_amount": { "amount": "2000000",  "currency": "TWD" },        // 起始金額(預售屋 = 頭款總額,初始負債金額)
+      "contract_price": { "amount": "10000000", "currency": "TWD" },        // 合約總價
+      "current_value": null,                                                // 預售屋目前不估值
+      "current_value_date": null,
+      "status": "active",                                                   // 狀態:繳款中
+      "paid_off_date": null,                                                // 尚未繳清
+      "sold_date": null,
+      "developer": "某某建設股份有限公司"                                     // 建商名稱
+    }
+  ],
+
+  "histories": [
+    // ---------- 成屋 — 兩筆租約 ----------
+    {
+      "id": "01HXYZ0000000000000000LE01",                                   // history ULID
+      "type": "lease",                                                      // 租約事件
+      "is_ongoing": true,                                                   // 持續性
+      "start_date": "2022-01-01",                                           // 起租日
+      "end_date":   "2023-12-31",                                           // 結束日
+      "from_account_id": null,                                              // 租客來自外部
+      "to_account_id":   "01HXYZ0000000000000000RE01",                      // 收進房子(實際資金流向銀行帳戶,簡化處理)
+      "quantity": "1",                                                      // 無張/單位概念
+      "unit_price": { "amount": "55000", "currency": "TWD" },               // 月租金
+      "interest_rate": null,
+      "frequency": "monthly",                                               // 每月一次
+      "收款時間":"10",// 根據頻率變化sun
+      "排除時間":["2022-12-20",""],// 可排除特定月份(如租客臨時搬出一個月),格式為 YYYY-MM-DD
+      "repayment_method": null,
+      "grace_period_months": null,
+      "note": null
+    },
+    {
+      "id": "01HXYZ0000000000000000LE02",
+      "type": "lease",
+      "is_ongoing": true,
+      "start_date": "2024-02-01",
+      "end_date":   "2026-01-31",
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000RE01",
+      "quantity": "1",
+      "unit_price": { "amount": "60000", "currency": "TWD" },
+      "interest_rate": null,
+      "frequency": "monthly",
+      "repayment_method": null,
+      "grace_period_months": null,
+      "note": null
+    },
+
+    // ---------- 預售屋 — 三筆繳款 ----------
+    {
+      "id": "01HXYZ0000000000000000PY01",
+      "type": "payment",                                                    // 繳款事件
+      "is_ongoing": false,                                                  // 一次性
+      "start_date": "2024-09-10",                                           // 繳款日
+      "end_date": null,
+      "from_account_id": null,                                              // 從外部銀行帳戶(此 schema 範圍外)
+      "to_account_id":   "01HXYZ0000000000000000PS01",                      // 進到預售屋(讓負債遞減)
+      "quantity": "1",
+      "unit_price": { "amount": "200000", "currency": "TWD" },              // 該次繳款金額
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "note": "訂金"
+    },
+    {
+      "id": "01HXYZ0000000000000000PY02",
+      "type": "payment",
+      "is_ongoing": false,
+      "start_date": "2024-12-20",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000PS01",
+      "quantity": "1",
+      "unit_price": { "amount": "300000", "currency": "TWD" },
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "note": "簽約金"
+    },
+    {
+      "id": "01HXYZ0000000000000000PY03",
+      "type": "payment",
+      "is_ongoing": false,
+      "start_date": "2025-06-15",
+      "end_date": null,
+      "from_account_id": null,
+      "to_account_id":   "01HXYZ0000000000000000PS01",
+      "quantity": "1",
+      "unit_price": { "amount": "500000", "currency": "TWD" },
+      "interest_rate": null,
+      "frequency": null,
+      "repayment_method": null,
+      "grace_period_months": null,
+      "note": "工程款第 1 期"
+    }
+  ]
+}
