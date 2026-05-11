@@ -2,9 +2,10 @@
 // V3 設計:account = 10 通用欄位 + 貸款專屬(lock_in_years / early_termination_penalty)
 //         所有金額/事件(起貸 / 月付 / 轉貸 / 清償)走 history_entries
 //         貸款狀態(active / paid_off / refinanced)由 history 推導,不另存 status
+//         account 之間的關聯(例:此房貸對應的抵押物)由 AccountMapping 表處理,不在 JSON 內
 //
-// subtype: mortgage(房貸) / auto(車貸) / personal(信貸) / student(學貸) /
-//          credit_card_revolving(循環信用) / margin(融資) / private(私人借貸)
+// sub_type: mortgage(房貸) / auto(車貸) / personal(信貸) / student(學貸) /
+//           credit_card_revolving(循環信用) / margin(融資) / private(私人借貸)
 //
 // 表達慣例:
 //   - 起貸:is_ongoing=true(整個貸款期間有效),sign=true(本金進入該負債帳戶),
@@ -20,21 +21,17 @@
   "user_id": "usr_01HXYZ000000000000000USR",
 
   "accounts": [
-    // ---------- 房貸(已轉貸) ----------
+    // ---------- 房貸(已轉貸;抵押物關聯由 AccountMapping 表記錄) ----------
     {
       "id": "01HXYZ0000000000000000LN01",
       "type": "loan",
-      "subtype": "mortgage",
-      "country": "TW",
-      "linked_account_ids": [
-        "01HXYZ0000000000000000RE01"                                      // 抵押的成屋
-      ],
-      "documents": [],
+      "sub_type": "mortgage",
+      "country_id": 1,                                                    // 1 = TW
       "yourtime_product_id": null,
       "title": "房貸 — 仁愛路自住宅",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "loan_metadata": {
         "lock_in_years": 3,                                               // 綁約年限(年)
@@ -46,15 +43,13 @@
     {
       "id": "01HXYZ0000000000000000LN02",
       "type": "loan",
-      "subtype": "personal",
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "personal",
+      "country_id": 1,
       "yourtime_product_id": null,
       "title": "信貸 — 玉山銀行",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "loan_metadata": {
         "lock_in_years": 1,
@@ -66,15 +61,13 @@
     {
       "id": "01HXYZ0000000000000000LN03",
       "type": "loan",
-      "subtype": "auto",
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "auto",
+      "country_id": 1,
       "yourtime_product_id": null,
       "title": "車貸 — 裕融",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "loan_metadata": {
         "lock_in_years": 0,                                               // 無綁約
@@ -102,7 +95,7 @@
       "base_account_id": "01HXYZ0000000000000000LN01",
       "quantity": "1",
       "amount":   "8000000",                                              // 起貸本金
-      "currency": "TWD",
+      "currency_id": 1,                                                   // 1 = TWD
       "interest_rate": "0.0195",                                          // 1.95%
       "frequency": "monthly",
       "repayment_method": "equal_payment",                                // 本息均攤
@@ -124,7 +117,7 @@
       "base_account_id": "01HXYZ0000000000000000LN01",
       "quantity": "1",
       "amount":   "29800",                                                // 月付金(由前端依本金/利率/期限/方式推算)
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "monthly",
       "repayment_method": null,
@@ -146,7 +139,7 @@
       "base_account_id": "01HXYZ0000000000000000LN01",
       "quantity": "1",
       "amount":   "7200000",                                              // 新起貸本金
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": "0.0165",                                          // 1.65%(降息)
       "frequency": "monthly",
       "repayment_method": "equal_payment",
@@ -168,7 +161,7 @@
       "base_account_id": "01HXYZ0000000000000000LN01",
       "quantity": "1",
       "amount":   "29400",                                                // 新月付金
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "monthly",
       "repayment_method": null,
@@ -194,7 +187,7 @@
       "base_account_id": "01HXYZ0000000000000000LN02",
       "quantity": "1",
       "amount":   "500000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": "0.0388",
       "frequency": "monthly",
       "repayment_method": "equal_payment",
@@ -216,7 +209,7 @@
       "base_account_id": "01HXYZ0000000000000000LN02",
       "quantity": "1",
       "amount":   "14730",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "monthly",
       "repayment_method": null,
@@ -242,7 +235,7 @@
       "base_account_id": "01HXYZ0000000000000000LN03",
       "quantity": "1",
       "amount":   "600000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": "0.0488",
       "frequency": "monthly",
       "repayment_method": "equal_payment",
@@ -264,7 +257,7 @@
       "base_account_id": "01HXYZ0000000000000000LN03",
       "quantity": "1",
       "amount":   "13780",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "monthly",
       "repayment_method": null,
@@ -286,7 +279,7 @@
       "base_account_id": "01HXYZ0000000000000000LN03",
       "quantity": "1",
       "amount":   "85000",                                                // 剩餘本金一次清償
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,

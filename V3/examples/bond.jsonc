@@ -2,7 +2,7 @@
 // V3 設計:account 含通用 10 欄 + 債券專屬(credit_rating_system / credit_rating_score)
 //         發行單位放 title 即可,不另設 issuer 欄位
 //         所有金額/交易/配息走 history_entries
-// subtype: government(政府債券) / corporate(公司債) / financial(金融債券)
+// sub_type: government(政府債券) / corporate(公司債) / financial(金融債券)
 //
 // 結構假設:account = 「同一發行單位的債券組」(例:美國公債一組、台積電公司債一組)
 //          每一檔債券拆成「兩筆 history_entry」表達:
@@ -20,15 +20,13 @@
     {
       "id": "01HXYZ0000000000000000BD01",
       "type": "bond",
-      "subtype": "government",                                            // 政府債券
-      "country": "US",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "government",                                           // 政府債券
+      "country_id": 2,                                                    // 2 = US
       "yourtime_product_id": null,
       "title": "美國公債",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "bond_metadata": {
         "credit_rating_system": "sp",                                     // 評等系統:sp / moodys / fitch
@@ -40,15 +38,13 @@
     {
       "id": "01HXYZ0000000000000000BD02",
       "type": "bond",
-      "subtype": "corporate",                                             // 公司債
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "corporate",                                            // 公司債
+      "country_id": 1,                                                    // 1 = TW
       "yourtime_product_id": null,
       "title": "台積電公司債",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "bond_metadata": {
         "credit_rating_system": "sp",
@@ -77,7 +73,7 @@
       "base_account_id": "01HXYZ0000000000000000BD01",
       "quantity": "10",                                                   // 買入張數
       "amount":   "980",                                                  // 每張買入價(實付)
-      "currency": "USD",
+      "currency_id": 2,                                                   // 2 = USD
       "interest_rate": "0.0425",                                          // 票面利率 4.25%
       "frequency": null,
       "repayment_method": null,
@@ -99,7 +95,7 @@
       "base_account_id": "01HXYZ0000000000000000BD01",
       "quantity": "1",
       "amount":   "212.50",                                               // 每期配息(10 × 1000 × 0.0425 / 2)
-      "currency": "USD",
+      "currency_id": 2,
       "interest_rate": null,
       "frequency": "semi_annually",
       "repayment_method": null,
@@ -126,7 +122,7 @@
       "base_account_id": "01HXYZ0000000000000000BD01",
       "quantity": "5",
       "amount":   "990",
-      "currency": "USD",
+      "currency_id": 2,
       "interest_rate": "0.0400",                                          // 票面利率 4.00%
       "frequency": null,
       "repayment_method": null,
@@ -148,7 +144,7 @@
       "base_account_id": "01HXYZ0000000000000000BD01",
       "quantity": "1",
       "amount":   "100.00",                                               // 每期配息(5 × 1000 × 0.0400 / 2)
-      "currency": "USD",
+      "currency_id": 2,
       "interest_rate": null,
       "frequency": "semi_annually",
       "repayment_method": null,
@@ -173,7 +169,7 @@
       "base_account_id": "01HXYZ0000000000000000BD01",
       "quantity": "3",
       "amount":   "985",
-      "currency": "USD",
+      "currency_id": 2,
       "interest_rate": "0.0425",
       "frequency": null,
       "repayment_method": null,
@@ -200,7 +196,7 @@
       "base_account_id": "01HXYZ0000000000000000BD02",
       "quantity": "20",
       "amount":   "100000",
-      "currency": "TWD",
+      "currency_id": 1,                                                   // 1 = TWD
       "interest_rate": "0.0185",                                          // 票面利率 1.85%
       "frequency": null,
       "repayment_method": null,
@@ -222,7 +218,7 @@
       "base_account_id": "01HXYZ0000000000000000BD02",
       "quantity": "1",
       "amount":   "37000",                                                // 年配息(20 × 100000 × 0.0185)
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "annually",
       "repayment_method": null,

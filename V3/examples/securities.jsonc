@@ -3,7 +3,7 @@
 //         每檔個股 / ETF 比照 bond:一次性買入紀錄價值 + 持續性配息(若有)
 //         入金 / 出金 / 賣出皆獨立 history_entry
 //
-// subtype 用券商性質區分(此處示意 mixed = 綜合戶;可依需要調整)
+// sub_type 用券商性質區分(此處示意 mixed = 綜合戶;可依需要調整)
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",
@@ -13,29 +13,25 @@
     {
       "id": "01HXYZ0000000000000000SC01",
       "type": "securities",
-      "subtype": "mixed",
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "mixed",
+      "country_id": 1,                                                    // 1 = TW
       "yourtime_product_id": null,
       "title": "永豐金證券 — TWD 綜合戶",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ]
     },
     {
       "id": "01HXYZ0000000000000000SC02",
       "type": "securities",
-      "subtype": "mixed",
-      "country": "US",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "mixed",
+      "country_id": 2,                                                    // 2 = US
       "yourtime_product_id": null,
       "title": "Firstrade — USD 海外戶",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ]
     }
   ],
@@ -55,7 +51,7 @@
       "base_account_id": "01HXYZ0000000000000000SC01",
       "quantity": "1",
       "amount":   "500000",
-      "currency": "TWD",
+      "currency_id": 1,                                                   // 1 = TWD
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -77,7 +73,7 @@
       "base_account_id": "01HXYZ0000000000000000SC01",
       "quantity": "1",
       "amount":   "1000000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -99,7 +95,7 @@
       "base_account_id": "01HXYZ0000000000000000SC01",
       "quantity": "1000",                                                 // 1000 股
       "amount":   "135.50",                                               // 每股買入價
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -121,7 +117,7 @@
       "base_account_id": "01HXYZ0000000000000000SC01",
       "quantity": "1",
       "amount":   "3500",                                                 // 最近一期參考值
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "semi_annually",
       "repayment_method": null,
@@ -143,7 +139,7 @@
       "base_account_id": "01HXYZ0000000000000000SC01",
       "quantity": "300",
       "amount":   "168.20",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -165,7 +161,7 @@
       "base_account_id": "01HXYZ0000000000000000SC01",
       "quantity": "1",
       "amount":   "250000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -187,7 +183,7 @@
       "base_account_id": "01HXYZ0000000000000000SC02",
       "quantity": "1",
       "amount":   "60000",
-      "currency": "USD",
+      "currency_id": 2,                                                   // 2 = USD
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -209,7 +205,7 @@
       "base_account_id": "01HXYZ0000000000000000SC02",
       "quantity": "100",
       "amount":   "155.40",
-      "currency": "USD",
+      "currency_id": 2,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,

@@ -1,6 +1,6 @@
 // insurance — 保單
 // V3 設計:account 僅含 10 個通用欄位,所有金額/事件(繳費 / 配息 / 解約 / 滿期…)走 history_entries
-// subtype: participating(分紅) / investment_linked(投資型) / whole_life(終身) / endowment(養老/儲蓄) / annuity(年金)
+// sub_type: participating(分紅) / investment_linked(投資型) / whole_life(終身) / endowment(養老/儲蓄) / annuity(年金)
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",
@@ -10,15 +10,13 @@
     {
       "id": "01HXYZ0000000000000000IN01",
       "type": "insurance",
-      "subtype": "participating",                                         // 分紅型
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "participating",                                        // 分紅型
+      "country_id": 1,                                                    // 1 = TW
       "yourtime_product_id": null,
       "title": "國泰人壽 — 鑫美利還本終身保險",                             // 保單顯示名稱
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ]
     }
   ],
@@ -38,7 +36,7 @@
       "base_account_id": "01HXYZ0000000000000000IN01",
       "quantity": "1",
       "amount":   "200000",                                               // 每期保費
-      "currency": "TWD",
+      "currency_id": 1,                                                   // 1 = TWD
       "interest_rate": null,
       "frequency": "annually",                                            // 年繳
       "repayment_method": null,
@@ -60,7 +58,7 @@
       "base_account_id": "01HXYZ0000000000000000IN01",
       "quantity": "1",
       "amount":   "8500",                                                 // 最近一期金額(浮動,參考)
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "annually",
       "repayment_method": null,
@@ -82,7 +80,7 @@
       "base_account_id": "01HXYZ0000000000000000IN01",
       "quantity": "1",
       "amount":   "150000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,

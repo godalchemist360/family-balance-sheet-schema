@@ -27,6 +27,7 @@ public class HistoryEntity
     public Frequency? Frequency { get; set; }
     public RepaymentMethod? RepaymentMethod { get; set; }
     public int? GracePeriodMonths { get; set; }
+    public List<DateTime>? ExcludedDates { get; set; }
 
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

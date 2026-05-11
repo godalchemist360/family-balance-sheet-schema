@@ -3,6 +3,7 @@
 //   - account 只放「物件本身的屬性」(地址 / 面積 / 狀態 / 屋齡 / 建商…)
 //   - 所有金額相關都進 history_entries(取得價金、繳款、租金、售出…)
 //   - history_entry 無 type 欄位,改用 title 自由描述;行為由 from/to/base + sign + variability 體現
+//   - account 之間的關聯(預售屋 → 成屋的轉換對應)由 AccountMapping 表處理,不在 JSON 內
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",                                // 這份 balance 的 ULID
@@ -13,16 +14,14 @@
     {
       "id": "01HXYZ0000000000000000RE01",                                 // account ULID
       "type": "real_estate",                                              // 大類
-      "subtype": "existing_house",                                        // 子分類:成屋
-      "country": "TW",                                                    // ISO 3166-1 alpha-2
-      "linked_account_ids": [],                                           // 若由預售屋轉成屋:填原預售屋 id
-      "documents": [],                                                    // 附件
+      "sub_type": "existing_house",                                       // 子分類:成屋
+      "country_id": 1,                                                    // 1 = TW
       "yourtime_product_id": null,                                        // YourTime 商品關聯佔位
       "title": "仁愛路自住宅",                                              // 顯示名稱(自由輸入)
-      "description": null,                                                       // 備註
+      "description": null,                                                // 備註
       "ownership": [                                                      // 持有人(覆寫式)
-        { "party_id": "par_ian",    "share": "0.50" },
-        { "party_id": "par_spouse", "share": "0.50" }
+        { "name": "par_ian",    "share": "0.50", "user_id": "usr_01HXYZ000000000000000USRpar_ian" },
+        { "name": "par_spouse", "share": "0.50", "user_id": "usr_01HXYZ000000000000000USRpar_spouse" }
       ],
       "real_estate_metadata": {                                           // type 專屬欄位都包進 metadata
         "address": "台北市大安區仁愛路四段 100 號 5 樓",                    // 完整地址
@@ -37,15 +36,13 @@
     {
       "id": "01HXYZ0000000000000000PS01",
       "type": "real_estate",
-      "subtype": "presale",                                               // 子分類:預售屋
-      "country": "TW",
-      "linked_account_ids": [],                                           // 繳清交屋後填新成屋 id
-      "documents": [],
+      "sub_type": "presale",                                              // 子分類:預售屋
+      "country_id": 1,
       "yourtime_product_id": null,
       "title": "新莊預售案 — 某某帝寶",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "real_estate_metadata": {
         "address": "新北市新莊區中央路 200 號(預售案:某某帝寶)",
@@ -57,22 +54,18 @@
     },
 
     // ---------- 已轉成屋的範例:預售屋繳清交屋後 ----------
-    // 原預售屋 status=converted、linked_account_ids 不變;
-    // 新建一筆成屋 account,linked_account_ids 指回原預售屋 id
+    // 原預售屋 status=converted;新建一筆成屋 account
+    // (PS02 ↔ RE02 的對應關係由 AccountMapping 表處理,不在 JSON 內表達)
     {
       "id": "01HXYZ0000000000000000PS02",                                 // 已 converted 的預售屋
       "type": "real_estate",
-      "subtype": "presale",
-      "country": "TW",
-      "linked_account_ids": [
-        "01HXYZ0000000000000000RE02"                                      // 反向連結:已轉成的成屋
-      ],
-      "documents": [],
+      "sub_type": "presale",
+      "country_id": 1,
       "yourtime_product_id": null,
       "title": "中壢預售案 — 某某花園(已交屋)",
       "description": "2026-04 交屋,已轉成屋 RE02",
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "real_estate_metadata": {
         "address": "桃園市中壢區中正路 50 號(預售案:某某花園)",
@@ -85,17 +78,13 @@
     {
       "id": "01HXYZ0000000000000000RE02",                                 // 由 PS02 轉來的新成屋
       "type": "real_estate",
-      "subtype": "existing_house",
-      "country": "TW",
-      "linked_account_ids": [
-        "01HXYZ0000000000000000PS02"                                      // 反向連結:原預售屋
-      ],
-      "documents": [],
+      "sub_type": "existing_house",
+      "country_id": 1,
       "yourtime_product_id": null,
       "title": "中壢自宅",
       "description": "由預售屋 PS02 交屋轉成",
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "real_estate_metadata": {
         "address": "桃園市中壢區中正路 50 號",
@@ -122,7 +111,7 @@
       "base_account_id": "01HXYZ0000000000000000RE01",                    // 主要歸屬:成屋
       "quantity": "1",                                                    // 無單位概念
       "amount":   "25000000",                                             // 成交價
-      "currency": "TWD",
+      "currency_id": 1,                                                   // 1 = TWD
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -144,7 +133,7 @@
       "base_account_id": "01HXYZ0000000000000000RE01",
       "quantity": "1",
       "amount":   "55000",                                                // 月租金
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "monthly",                                             // 每月
       "repayment_method": null,
@@ -166,7 +155,7 @@
       "base_account_id": "01HXYZ0000000000000000RE01",
       "quantity": "1",
       "amount":   "60000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "monthly",
       "repayment_method": null,
@@ -188,7 +177,7 @@
       "base_account_id": "01HXYZ0000000000000000PS01",
       "quantity": "1",
       "amount":   "200000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -210,7 +199,7 @@
       "base_account_id": "01HXYZ0000000000000000PS01",
       "quantity": "1",
       "amount":   "300000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -232,7 +221,7 @@
       "base_account_id": "01HXYZ0000000000000000PS01",
       "quantity": "1",
       "amount":   "500000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -243,7 +232,7 @@
     // ====================================================================
     // 預售屋 → 成屋 轉換示範(PS02 → RE02)
     // 流程:預售屋 PS02 繳款 → 繳清 → 交屋 → 建立新成屋 RE02
-    // 表達:PS02.status="converted",PS02 與 RE02 互相 linked_account_ids
+    // 表達:PS02.status="converted",兩者對應關係由 AccountMapping 表記錄
     //       PS02 上累積數筆繳款 history(此處精簡示範)
     // ====================================================================
 
@@ -261,7 +250,7 @@
       "base_account_id": "01HXYZ0000000000000000PS02",
       "quantity": "1",
       "amount":   "1500000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -283,7 +272,7 @@
       "base_account_id": "01HXYZ0000000000000000PS02",
       "quantity": "1",
       "amount":   "8000000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,

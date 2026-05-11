@@ -10,15 +10,13 @@
     {
       "id": "01HXYZ0000000000000000FD01",
       "type": "fund",
-      "subtype": "equity",                                                // 子分類(此處用股票型示意)
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "equity",                                               // 子分類(此處用股票型示意)
+      "country_id": 1,                                                    // 1 = TW
       "yourtime_product_id": null,
       "title": "富達全球科技基金",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ],
       "fund_metadata": {
         "code": "LU0099574567",                                           // 基金代碼(各國格式不同,自由字串)
@@ -42,7 +40,7 @@
       "base_account_id": "01HXYZ0000000000000000FD01",
       "quantity": "1000.000",                                             // 申購單位數
       "amount":   "10.50",                                                // 每單位申購價(已含手續費)
-      "currency": "USD",
+      "currency_id": 2,                                                   // 2 = USD
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -64,7 +62,7 @@
       "base_account_id": "01HXYZ0000000000000000FD01",
       "quantity": "523.456",
       "amount":   "10.85",
-      "currency": "USD",
+      "currency_id": 2,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -86,7 +84,7 @@
       "base_account_id": "01HXYZ0000000000000000FD01",
       "quantity": "1",
       "amount":   "150.00",                                               // 最近一期參考值
-      "currency": "USD",
+      "currency_id": 2,
       "interest_rate": null,
       "frequency": "quarterly",                                           // 季配息
       "repayment_method": null,
@@ -108,7 +106,7 @@
       "base_account_id": "01HXYZ0000000000000000FD01",
       "quantity": "200.000",
       "amount":   "11.20",
-      "currency": "USD",
+      "currency_id": 2,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,

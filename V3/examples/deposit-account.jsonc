@@ -1,6 +1,6 @@
 // deposit_account — 存款帳戶
 // V3 設計:account 僅含 10 個通用欄位,所有金額/事件走 history_entries
-// subtype: checking(活期) / savings(儲蓄) / time_deposit(定存) / foreign_currency(外幣)
+// sub_type: checking(活期) / savings(儲蓄) / time_deposit(定存) / foreign_currency(外幣)
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",
@@ -11,15 +11,13 @@
     {
       "id": "01HXYZ0000000000000000DA01",
       "type": "deposit_account",
-      "subtype": "checking",
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "checking",
+      "country_id": 1,                                                    // 1 = TW
       "yourtime_product_id": null,
       "title": "永豐銀行 — 活儲主帳戶",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ]
     },
 
@@ -27,15 +25,13 @@
     {
       "id": "01HXYZ0000000000000000DA02",
       "type": "deposit_account",
-      "subtype": "time_deposit",
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "time_deposit",
+      "country_id": 1,
       "yourtime_product_id": null,
       "title": "中國信託 — 1 年期定存",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ]
     },
 
@@ -43,15 +39,13 @@
     {
       "id": "01HXYZ0000000000000000DA03",
       "type": "deposit_account",
-      "subtype": "foreign_currency",
-      "country": "TW",
-      "linked_account_ids": [],
-      "documents": [],
+      "sub_type": "foreign_currency",
+      "country_id": 1,
       "yourtime_product_id": null,
       "title": "玉山銀行 — USD 外幣帳戶",
       "description": null,
       "ownership": [
-        { "party_id": "par_ian", "share": "1.00" }
+        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
       ]
     }
   ],
@@ -71,7 +65,7 @@
       "base_account_id": "01HXYZ0000000000000000DA01",
       "quantity": "1",
       "amount":   "100000",
-      "currency": "TWD",
+      "currency_id": 1,                                                   // 1 = TWD
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -93,7 +87,7 @@
       "base_account_id": "01HXYZ0000000000000000DA01",
       "quantity": "1",
       "amount":   "85000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "monthly",
       "repayment_method": null,
@@ -115,7 +109,7 @@
       "base_account_id": "01HXYZ0000000000000000DA01",
       "quantity": "1",
       "amount":   "350",                                                  // 最近一期參考值
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": "0.0008",                                          // 活儲牌告利率(0.08%)
       "frequency": "semi_annually",
       "repayment_method": null,
@@ -137,7 +131,7 @@
       "base_account_id": "01HXYZ0000000000000000DA02",
       "quantity": "1",
       "amount":   "500000",
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
@@ -159,7 +153,7 @@
       "base_account_id": "01HXYZ0000000000000000DA02",
       "quantity": "1",
       "amount":   "8500",                                                 // 月配息(若到期一次給:用 frequency=annually)
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": "0.0170",                                          // 1.70%
       "frequency": "monthly",
       "repayment_method": null,
@@ -181,7 +175,7 @@
       "base_account_id": "01HXYZ0000000000000000DA01",
       "quantity": "1",
       "amount":   "35000",                                                // 平均月支出
-      "currency": "TWD",
+      "currency_id": 1,
       "interest_rate": null,
       "frequency": "monthly",
       "repayment_method": null,
@@ -203,7 +197,7 @@
       "base_account_id": "01HXYZ0000000000000000DA03",
       "quantity": "1",
       "amount":   "5000",                                                 // 換得 USD 金額
-      "currency": "USD",
+      "currency_id": 2,                                                   // 2 = USD
       "interest_rate": null,
       "frequency": null,
       "repayment_method": null,
