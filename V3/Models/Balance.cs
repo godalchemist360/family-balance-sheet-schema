@@ -22,6 +22,13 @@ public class Balance
     // ----- audit (system-managed; jsonc 不含這些欄位) -----
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>
+    /// 軟刪除標記。
+    /// ⚠ DbContext 必須設 HasQueryFilter(e =&gt; e.DeletedAt == null), 否則查詢會回傳已刪除資料。
+    ///   Include 跨 entity 時注意 EF Core 的 query filter 傳遞行為 (filter 不會自動套到 nav);
+    ///   報表 / 還原功能要用 IgnoreQueryFilters() 才能看到軟刪除的列。
+    /// </summary>
     public DateTime? DeletedAt { get; set; }
 
     [MaxLength(26)]

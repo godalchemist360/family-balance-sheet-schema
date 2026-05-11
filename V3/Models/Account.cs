@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Yourtime.Financial.Domain.Models.JsonValues;
-using Yourtime.Financial.Domain.Models.Enums;
 
 namespace Yourtime.Financial.Domain.Models;
 
@@ -22,11 +21,21 @@ public class Account
 
     // ----- 大類 / 子類 -----
     /// <summary>
-    /// 大類 enum。JSON 序列化採 snake_case (real_estate / deposit_account ...)。
-    /// 在 DbContext 全域加: JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)
-    /// 或在這欄位加 [JsonConverter(typeof(JsonStringEnumConverter&lt;AccountType&gt;))]。
-    /// DB 儲存策略待拍板: 存 int (預設) 或 string (HasConversion&lt;string&gt;())?
-    /// 建議存 string, 報表 / debug 直覺, 改 enum 順序不會壞資料。
+    /// 大類 enum。
+    ///
+    /// JSON 序列化: 由 Program.cs 全域 JsonStringEnumConverter(SnakeCaseLower) 處理
+    /// (詳見 AccountType enum 註解)。
+    ///
+    /// DB 儲存決策 (已拍板): 採 HasConversion&lt;string&gt;() 存字串。
+    ///   理由:
+    ///     (a) 報表 / debug 直覺 — SELECT * 直接看到 "real_estate" 而非 0/1/2
+    ///     (b) 改 enum 順序不會壞資料 — int 儲存若 enum 順序改動, 整張表含義會錯亂
+    ///     (c) SQLite TEXT 索引效能與 INTEGER 差距小, 對驗證階段不重要
+    ///
+    /// Fluent API (DbContext):
+    ///   b.Property(a =&gt; a.Type)
+    ///    .HasConversion&lt;string&gt;()
+    ///    .HasMaxLength(20);
     /// </summary>
     public AccountType Type { get; set; }
 
@@ -69,6 +78,13 @@ public class Account
     // ----- audit (system-managed; jsonc 不含這些欄位) -----
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>
+    /// 軟刪除標記。
+    /// ⚠ DbContext 必須設 HasQueryFilter(e =&gt; e.DeletedAt == null), 否則查詢會回傳已刪除資料。
+    ///   Include 跨 entity 時注意 EF Core 的 query filter 傳遞行為 (filter 不會自動套到 nav);
+    ///   報表 / 還原功能要用 IgnoreQueryFilters() 才能看到軟刪除的列。
+    /// </summary>
     public DateTime? DeletedAt { get; set; }
 
     [MaxLength(26)]
@@ -105,4 +121,40 @@ public class Account
     // 此 Account 作為「父」時, 收集所有把它指向 parent 的 mapping
     [InverseProperty(nameof(AccountMapping.ParentAccount))]
     public ICollection<AccountMapping> ChildMappings { get; set; } = new List<AccountMapping>();
+}
+
+/// <summary>
+/// 帳戶大類。
+///
+/// JSON 序列化政策:
+///   PascalCase (C#) ↔ snake_case (JSON)
+///   RealEstate      ↔ real_estate
+///   Insurance       ↔ insurance
+///   Bond            ↔ bond
+///   Fund            ↔ fund
+///   Securities      ↔ securities
+///   Loan            ↔ loan
+///   DepositAccount  ↔ deposit_account
+///
+/// ⚠ 序列化由 Program.cs 全域
+///   JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) 處理。
+///   故意「不」在 enum 上加 [JsonConverter], 因為屬性層級的 converter 沒帶
+///   naming policy, 反而會覆蓋全域設定變回 PascalCase ("RealEstate"), 與
+///   jsonc 對不上。全域設定範例:
+///     builder.Services.ConfigureHttpJsonOptions(o =&gt; {
+///         o.SerializerOptions.Converters.Add(
+///             new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
+///     });
+///
+/// DB 儲存決策: 採 HasConversion&lt;string&gt;() 存字串 (詳見 Account.Type 註解)。
+/// </summary>
+public enum AccountType
+{
+    RealEstate,
+    Insurance,
+    Bond,
+    Fund,
+    Securities,
+    Loan,
+    DepositAccount
 }

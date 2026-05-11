@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 
 namespace Yourtime.Financial.Domain.Models.JsonValues;
 
@@ -19,10 +18,15 @@ public class BondMetadata
 }
 
 /// <summary>
-/// PascalCase ↔ snake_case (注意 Sp 對應 "sp"; SnakeCaseLower policy 不會誤切):
+/// 信用評等機構 enum。
+///
+/// PascalCase ↔ snake_case (SnakeCaseLower 對 Sp 不會誤切):
 ///   Sp ↔ sp / Moodys ↔ moodys / Fitch ↔ fitch
+///
+/// ⚠ 序列化由 Program.cs 全域
+///   JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) 處理。
+///   故意「不」在此加 [JsonConverter], 避免屬性層級沒帶 naming policy 反而覆蓋全域設定。
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<CreditRatingSystem>))]
 public enum CreditRatingSystem
 {
     Sp,

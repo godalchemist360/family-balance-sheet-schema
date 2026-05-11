@@ -85,6 +85,13 @@ public class HistoryEntity
     // ----- audit (system-managed; jsonc 不含這些欄位) -----
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>
+    /// 軟刪除標記。
+    /// ⚠ DbContext 必須設 HasQueryFilter(e =&gt; e.DeletedAt == null), 否則查詢會回傳已刪除資料。
+    ///   Include 跨 entity 時注意 EF Core 的 query filter 傳遞行為 (filter 不會自動套到 nav);
+    ///   報表 / 還原功能要用 IgnoreQueryFilters() 才能看到軟刪除的列。
+    /// </summary>
     public DateTime? DeletedAt { get; set; }
 
     [MaxLength(26)]
@@ -103,6 +110,23 @@ public class HistoryEntity
     public User? DeletedByUser { get; set; }
 }
 
+/// <summary>
+/// 觸發頻率 enum。
+///
+/// PascalCase ↔ snake_case:
+///   Daily        ↔ daily
+///   Weekly       ↔ weekly
+///   Biweekly     ↔ biweekly
+///   Monthly      ↔ monthly
+///   Quarterly    ↔ quarterly
+///   SemiAnnually ↔ semi_annually
+///   Annually     ↔ annually
+///
+/// ⚠ 序列化由 Program.cs 全域
+///   JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) 處理。
+///   若 Program.cs 漏設, 會被當成 int 輸出 (0/1...), 完全不符 jsonc 預期;
+///   建議在 backend 啟動時用簡單序列化測試驗證設定已套用。
+/// </summary>
 public enum Frequency
 {
     Daily,        // 每天
@@ -114,6 +138,18 @@ public enum Frequency
     Annually      // 每年
 }
 
+/// <summary>
+/// 還款方式 enum。
+///
+/// PascalCase ↔ snake_case:
+///   EqualPayment   ↔ equal_payment    (本息均攤)
+///   EqualPrincipal ↔ equal_principal  (本金均攤)
+///
+/// ⚠ 序列化由 Program.cs 全域
+///   JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) 處理。
+///   若 Program.cs 漏設, 會被當成 int 輸出 (0/1), 完全不符 jsonc 預期;
+///   建議在 backend 啟動時用簡單序列化測試驗證設定已套用。
+/// </summary>
 public enum RepaymentMethod
 {
     EqualPayment,   // 本息均攤

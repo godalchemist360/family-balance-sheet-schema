@@ -21,13 +21,17 @@ public class FundMetadata
 /// <summary>
 /// 風險等級 RR1 ~ RR5。
 ///
-/// 序列化政策: 保留大寫 (RR1 ↔ "RR1"), 為 enum 序列化全域政策的唯一例外。
-/// 全域 JsonStringEnumConverter(SnakeCaseLower) 會把它轉成 "rr1", 因此需在這枚 enum
-/// 個別指定保留原樣的 converter:
-///   方法 1 (推薦): 不對此 enum 套用 naming policy
-///     [JsonConverter(typeof(JsonStringEnumConverter&lt;RiskLevel&gt;))]  // 不傳 naming policy
-///   方法 2: 每個值用 EnumMember 指定
-///     [EnumMember(Value = "RR1")] RR1, ...
+/// ⚠ 序列化政策例外 (全 schema 唯一例外):
+///   全域 JsonStringEnumConverter(SnakeCaseLower) 會把 "RR1" 轉成 "rr1",
+///   但 jsonc 與業界慣例都保留大寫。
+///
+///   故「故意」在此 enum 加 [JsonConverter(...)], 不帶 naming policy,
+///   覆蓋全域設定維持 PascalCase 原樣 ("RR1" / "RR2" ...)。
+///
+///   這是與 #1 的 AccountType / RealEstateStatus / CreditRatingSystem 不同的處理,
+///   後三者「故意不加」[JsonConverter] 是為了避免覆蓋全域 snake_case 政策;
+///   RiskLevel 反之, 「故意加」是為了覆蓋全域變回大寫。
+///   兩個方向相反, 都是有意為之, 不要統一掉。
 /// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter<RiskLevel>))]
 public enum RiskLevel

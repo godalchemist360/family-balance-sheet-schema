@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 
 namespace Yourtime.Financial.Domain.Models.JsonValues;
 
@@ -33,10 +32,15 @@ public class RealEstateMetadata
 }
 
 /// <summary>
+/// 不動產狀態 enum。
+///
 /// PascalCase ↔ snake_case:
 ///   Active ↔ active / Sold ↔ sold / PaidOff ↔ paid_off / Converted ↔ converted
+///
+/// ⚠ 序列化由 Program.cs 全域
+///   JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) 處理。
+///   故意「不」在此加 [JsonConverter], 避免屬性層級沒帶 naming policy 反而覆蓋全域設定。
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<RealEstateStatus>))]
 public enum RealEstateStatus
 {
     Active,

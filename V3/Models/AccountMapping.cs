@@ -11,6 +11,16 @@ namespace Yourtime.Financial.Domain.Models;
 ///   - 同一對 (parent, child) 可能有多種語意, 之後可加 RelationKind 欄位
 ///   - migration / debugging 時 table 結構清楚, 不會被 EF 自動 join table 雜湊命名混淆
 ///
+/// ⚠ Audit 政策 (已拍板): 採「硬刪除」, 不加 UpdatedAt / DeletedAt / CreateBy / UpdateBy / DeleteBy。
+///   理由:
+///     - parent-child 關係本身是事實對應, 取消就是物理上不再存在
+///       (e.g. 預售屋未交屋取消轉換 = 那個 mapping 從來不該存在)
+///     - 兩端 Account 各自走軟刪除已足以保留歷史; mapping 不需重複軟刪除
+///     - 若日後需要保留歷史對應 (例: 看「曾經有過的轉換」), 改用以下擴充而非加 DeletedAt:
+///         * RelationKind 欄位 (e.g. "converted_from" / "collateral_of")
+///         * EndedAt 欄位 (關係終止日, null = 仍有效)
+///     - 目前驗證階段不需要, 保持結構單純。
+///
 /// 典型使用情境:
 ///   - 預售屋 (presale) → 成屋 (existing_house) 交屋後的轉換對應
 ///   - 一筆貸款 (loan) → 多個物件 (real_estate) 的共同抵押關係 (若日後需要)
