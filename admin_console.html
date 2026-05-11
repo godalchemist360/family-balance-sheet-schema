@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YourTime Family Office · Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:    #1C1814;
+    --bg2:   #221E18;
+    --bg3:   #2A251D;
+    --bg4:   #322C22;
+    --line:  rgba(201,165,82,0.10);
+    --line2: rgba(201,165,82,0.20);
+    --line3: rgba(201,165,82,0.38);
+    --text:  #F5EDD8;
+    --text2: rgba(245,237,216,0.55);
+    --text3: rgba(245,237,216,0.30);
+    --text4: rgba(245,237,216,0.15);
+    --gold:  #C9A552;
+    --goldL: #E8C46A;
+    --goldD: #8B6F3F;
+    --rust:  #B5572E;
+    --serif: "Fraunces", "Times New Roman", serif;
+    --sans:  "Manrope", system-ui, -apple-system, sans-serif;
+    --mono:  "JetBrains Mono", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: var(--sans); background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased; font-size: 13px; line-height: 1.5;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.78 0 0 0 0 0.65 0 0 0 0 0.32 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.5; mix-blend-mode: overlay;
+  }
+  body::after {
+    content: ''; position: fixed; top: 0; right: 0; width: 50%; height: 60%;
+    pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 100% 0%, rgba(201,165,82,0.05), transparent 60%);
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; background: transparent; border: none; outline: none; }
+  button { cursor: pointer; }
+
+  /* App grid */
+  .app {
+    display: grid;
+    grid-template-columns: 240px 1fr 440px;
+    grid-template-rows: 56px 1fr 32px;
+    grid-template-areas: "topbar topbar topbar" "sidebar content detail" "status status status";
+    height: 100vh; position: relative; z-index: 1;
+  }
+
+  /* Top bar */
+  .topbar {
+    grid-area: topbar; display: flex; align-items: center;
+    border-bottom: 1px solid var(--line2); padding: 0 20px;
+    background: var(--bg); position: relative; z-index: 10;
+  }
+  .topbar::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,165,82,0.3) 20%, rgba(201,165,82,0.3) 80%, transparent); }
+  .tb-brand { display: flex; align-items: center; gap: 10px; padding-right: 20px; border-right: 1px solid var(--line); }
+  .tb-brand-logo { color: var(--gold); display: flex; }
+  .tb-brand-name { font-family: var(--mono); font-size: 11px; letter-spacing: 0.25em; color: var(--gold); font-weight: 500; }
+  .tb-brand-tag { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.2em; padding: 2px 8px; border: 1px solid var(--line2); margin-left: 8px; }
+  .tb-breadcrumb { display: flex; align-items: center; gap: 10px; padding-left: 20px; }
+  .tb-crumb { font-family: var(--mono); font-size: 11px; color: var(--text2); letter-spacing: 0.05em; }
+  .tb-crumb.active { color: var(--text); }
+  .tb-crumb-sep { color: var(--text3); }
+  .tb-search { margin: 0 auto; width: 360px; max-width: 40vw; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid var(--line2); background: var(--bg2); transition: border-color 200ms; }
+  .tb-search:hover, .tb-search:focus-within { border-color: var(--line3); }
+  .tb-search-icon { color: var(--text3); display: flex; }
+  .tb-search-input { flex: 1; font-family: var(--mono); font-size: 11px; }
+  .tb-search-input::placeholder { color: var(--text3); letter-spacing: 0.05em; }
+  .tb-kbd { display: flex; gap: 3px; }
+  .kbd { font-family: var(--mono); font-size: 9px; padding: 2px 5px; min-width: 18px; text-align: center; border: 1px solid var(--line2); color: var(--text3); background: var(--bg); letter-spacing: 0.05em; }
+  .tb-right { display: flex; align-items: center; gap: 14px; }
+  .tb-sync { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); }
+  .tb-sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--goldL); box-shadow: 0 0 6px var(--goldL); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+  .tb-sync-text { font-family: var(--mono); font-size: 10px; color: var(--text2); letter-spacing: 0.05em; }
+  .tb-user { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--line2); cursor: pointer; transition: border-color 200ms; }
+  .tb-user:hover { border-color: var(--line3); }
+  .tb-avatar { width: 26px; height: 26px; background: linear-gradient(135deg, var(--gold), var(--goldD)); color: var(--bg); font-family: var(--serif); font-size: 12px; font-weight: 600; font-style: italic; display: flex; align-items: center; justify-content: center; }
+  .tb-user-name { font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; }
+
+  /* Sidebar */
+  .sidebar { grid-area: sidebar; border-right: 1px solid var(--line2); background: var(--bg); overflow-y: auto; display: flex; flex-direction: column; }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--line2); }
+  .sb-section { padding: 18px 0 6px; }
+  .sb-section:first-child { padding-top: 24px; }
+  .sb-section-title { font-family: var(--mono); font-size: 9px; color: var(--gold); letter-spacing: 0.3em; padding: 0 20px 10px; }
+  .sb-item { display: flex; align-items: center; gap: 12px; padding: 8px 20px; font-size: 13px; color: var(--text2); cursor: pointer; position: relative; transition: color 200ms, background 200ms; }
+  .sb-item:hover { background: rgba(201,165,82,0.04); color: var(--text); }
+  .sb-item.active { background: rgba(201,165,82,0.06); color: var(--text); }
+  .sb-item.active::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--gold); }
+  .sb-icon { color: var(--text3); display: flex; flex-shrink: 0; }
+  .sb-item.active .sb-icon, .sb-item:hover .sb-icon { color: var(--gold); }
+  .sb-label { flex: 1; }
+  .sb-count { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.05em; }
+  .sb-item.active .sb-count { color: var(--gold); }
+  .sb-footer { margin-top: auto; padding: 14px 20px; border-top: 1px solid var(--line); }
+  .sb-doc-label { font-family: var(--mono); font-size: 9px; color: var(--text3); letter-spacing: 0.2em; margin-bottom: 4px; }
+  .sb-doc-id { font-family: var(--mono); font-size: 10px; color: var(--text2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .sb-doc-id:hover { color: var(--text); }
+  .sb-doc-id .chev { color: var(--gold); }
+
+  /* Content */
+  .content { grid-area: content; overflow-y: auto; padding: 28px 32px 24px; background: var(--bg); }
+  .content::-webkit-scrollbar { width: 6px; }
+  .content::-webkit-scrollbar-thumb { background: var(--line2); }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 24px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .page-title { font-family: var(--serif); font-size: 32px; font-weight: 400; font-style: italic; line-height: 1; }
+  .page-title .strong { font-style: normal; font-weight: 500; }
+  .page-meta { margin-top: 10px; font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.08em; display: flex; gap: 12px; align-items: center; }
+  .page-meta-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--text4); }
+  .meta-pill { padding: 2px 8px; border: 1px solid var(--line); color: var(--gold); letter-spacing: 0.1em; }
+  .meta-pill.warn { color: var(--rust); border-color: rgba(181,87,46,0.4); }
+  .page-actions { display: flex; align-items: center; gap: 8px; }
+  .btn { font-family: var(--sans); font-size: 12px; font-weight: 500; padding: 8px 14px; border: 1px solid var(--line2); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 200ms; }
+  .btn:hover { border-color: var(--line3); background: rgba(201,165,82,0.04); }
+  .btn-primary { border-color: var(--gold); color: var(--gold); }
+  .btn-primary:hover { background: var(--gold); color: var(--bg); }
+  .btn-icon { padding: 8px 10px; }
+
+  /* Filter bar */
+  .filter-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .chip { font-family: var(--mono); font-size: 10px; padding: 5px 12px; border: 1px solid var(--line2); color: var(--text2); cursor: pointer; letter-spacing: 0.08em; transition: all 200ms; display: flex; align-items: center; gap: 6px; }
+  .chip:hover { border-color: var(--line3); color: var(--text); }
+  .chip.active { border-color: var(--gold); color: var(--gold); background: rgba(201,165,82,0.06); }
+  .chip-count { font-size: 9px; opacity: 0.7; }
+  .filter-sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  .filter-tag { font-family: var(--mono); font-size: 10px; padding: 4px 8px 4px 10px; border: 1px solid var(--gold); color: var(--gold); display: flex; align-items: center; gap: 6px; letter-spacing: 0.05em; background: rgba(201,165,82,0.04); }
+  .filter-tag-x { opacity: 0.6; cursor: pointer; }
+  .filter-tag-x:hover { opacity: 1; }
+
+  /* Table */
+  .table-wrap { border: 1px solid var(--line); background: var(--bg); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--bg2); position: sticky; top: 0; z-index: 5; }
+  th { font-family: var(--mono); font-size: 9px; color: var(--text3); letter-spacing: 0.18em; font-weight: 400; text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line2); white-space: nowrap; user-select: none; }
+  th .sort-mark { color: var(--gold); margin-left: 4px; opacity: 0.7; }
+  th:first-child { padding-left: 16px; width: 32px; }
+  th:last-child { width: 36px; padding-right: 12px; }
+  th.num { text-align: right; }
+  tbody tr { border-bottom: 1px solid var(--line); cursor: pointer; transition: background 180ms; }
+  tbody tr:hover { background: rgba(201,165,82,0.035); }
+  tbody tr.selected { background: rgba(201,165,82,0.07); }
+  tbody tr.selected td:first-child { position: relative; }
+  tbody tr.selected td:first-child::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--gold); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 12px; font-size: 12px; color: var(--text2); vertical-align: middle; white-space: nowrap; }
+  td:first-child { padding-left: 16px; }
+  td.num { font-family: var(--mono); text-align: right; color: var(--text); }
+  td.id { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.04em; }
+  td.name { font-family: var(--serif); font-size: 14px; font-weight: 500; color: var(--text); }
+  td.last { width: 36px; text-align: right; padding-right: 12px; }
+  td.mono { font-family: var(--mono); font-size: 11px; }
+
+  .class-badge { font-family: var(--mono); font-size: 9px; padding: 2px 7px; border: 1px solid var(--line2); color: var(--text2); letter-spacing: 0.06em; display: inline-block; }
+  .class-badge.real_estate, .class-badge.invest, .class-badge.equity { color: var(--goldL); border-color: rgba(232,196,106,0.4); }
+  .class-badge.bank, .class-badge.crypto, .class-badge.endowment { color: var(--gold); border-color: rgba(201,165,82,0.3); }
+  .class-badge.vehicle, .class-badge.subscription { color: var(--text2); }
+  .class-badge.mortgage { color: var(--rust); border-color: rgba(181,87,46,0.4); }
+  .class-badge.creditcard { color: var(--goldD); border-color: rgba(139,111,63,0.5); }
+
+  .status-pill { font-family: var(--mono); font-size: 9px; padding: 2px 7px; letter-spacing: 0.1em; display: inline-flex; align-items: center; gap: 5px; }
+  .status-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .status-valid { color: var(--goldL); }
+  .status-warn { color: var(--gold); }
+  .status-stale { color: var(--goldD); }
+  .status-draft { color: var(--text3); }
+  .status-onTrack { color: var(--goldL); }
+  .status-behind { color: var(--rust); }
+  .status-active, .status-in_force { color: var(--goldL); }
+  .status-closed { color: var(--text3); }
+  .status-posted { color: var(--gold); }
+
+  .own-list { display: flex; align-items: center; gap: 4px; }
+  .own-pip { width: 18px; height: 18px; background: var(--bg3); border: 1px solid var(--line2); color: var(--gold); font-family: var(--serif); font-size: 9px; font-weight: 500; font-style: italic; display: flex; align-items: center; justify-content: center; }
+  .own-pip.joint { background: var(--bg4); border-color: var(--line3); color: var(--goldL); }
+  .own-share { font-family: var(--mono); font-size: 9px; color: var(--text3); margin-left: 4px; }
+
+  .cb { width: 14px; height: 14px; border: 1px solid var(--line2); background: var(--bg); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 200ms; }
+  .cb:hover { border-color: var(--line3); }
+  .cb.checked { background: var(--gold); border-color: var(--gold); }
+  .cb.checked::after { content: '✓'; color: var(--bg); font-size: 10px; font-weight: 700; line-height: 1; }
+
+  .row-actions { display: flex; gap: 2px; opacity: 0; transition: opacity 200ms; }
+  tbody tr:hover .row-actions { opacity: 1; }
+  .row-action { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; color: var(--text3); transition: all 180ms; }
+  .row-action:hover { color: var(--gold); background: rgba(201,165,82,0.06); }
+
+  .table-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg2); border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.08em; }
+  .table-foot-pages { display: flex; align-items: center; gap: 6px; }
+  .pager-btn { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); color: var(--text2); transition: all 180ms; }
+  .pager-btn:hover { border-color: var(--line3); color: var(--gold); }
+  .pager-btn.disabled { opacity: 0.3; pointer-events: none; }
+  .pager-cur { color: var(--text); }
+
+  /* Detail panel */
+  .detail { grid-area: detail; background: var(--bg); border-left: 1px solid var(--line2); overflow-y: auto; display: flex; flex-direction: column; position: relative; }
+  .detail::before { content: ''; position: absolute; top: 0; left: 0; height: 1px; width: 100%; background: linear-gradient(90deg, var(--gold), transparent 50%); }
+  .detail::-webkit-scrollbar { width: 6px; }
+  .detail::-webkit-scrollbar-thumb { background: var(--line2); }
+  .detail-head { padding: 20px 28px 0; }
+  .detail-head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .detail-head-tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .detail-head-actions { display: flex; gap: 4px; }
+  .det-iconbtn { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line2); color: var(--text2); transition: all 180ms; }
+  .det-iconbtn:hover { color: var(--gold); border-color: var(--line3); }
+  .detail-title-wrap { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .detail-title-edit { font-family: var(--serif); font-size: 26px; font-weight: 500; color: var(--text); width: 100%; padding: 4px 0; border-bottom: 1px solid transparent; transition: border-color 200ms; }
+  .detail-title-edit:hover, .detail-title-edit:focus { border-bottom-color: var(--line2); }
+  .detail-id { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.04em; margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .detail-id-copy { color: var(--gold); cursor: pointer; opacity: 0.7; }
+  .detail-id-copy:hover { opacity: 1; }
+  .detail-tabs { display: flex; padding: 0 28px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .detail-tabs::-webkit-scrollbar { display: none; }
+  .det-tab { font-family: var(--mono); font-size: 10px; padding: 12px 14px; color: var(--text3); letter-spacing: 0.18em; cursor: pointer; position: relative; white-space: nowrap; transition: color 180ms; }
+  .det-tab:hover { color: var(--text); }
+  .det-tab.active { color: var(--gold); }
+  .det-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 8px; right: 8px; height: 2px; background: var(--gold); }
+
+  .detail-body { padding: 24px 28px; flex: 1; }
+  .form-section { margin-bottom: 28px; }
+  .form-section:last-child { margin-bottom: 0; }
+  .form-section-title { font-family: var(--mono); font-size: 9px; color: var(--gold); letter-spacing: 0.2em; padding-bottom: 10px; border-bottom: 1px dotted var(--line); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: baseline; }
+  .form-section-meta { color: var(--text3); letter-spacing: 0.08em; font-weight: 400; }
+  .form-row { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 8px 0; align-items: baseline; }
+  .form-label { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.06em; }
+  .form-label .req { color: var(--gold); margin-left: 2px; }
+  .form-value { font-family: var(--mono); font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .form-input { font-family: var(--mono); font-size: 12px; color: var(--text); background: var(--bg2); padding: 6px 10px; border: 1px solid var(--line2); flex: 1; min-width: 0; transition: border-color 180ms; }
+  .form-input:hover, .form-input:focus { border-color: var(--line3); }
+  .form-input.short { max-width: 140px; }
+  .form-input.tiny { max-width: 80px; }
+  .form-select { padding: 6px 28px 6px 10px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 4l3 3 3-3' stroke='%238B6F3F' stroke-width='1.2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+  .form-textarea { font-family: var(--mono); font-size: 12px; padding: 8px 10px; min-height: 60px; resize: vertical; width: 100%; background: var(--bg2); border: 1px solid var(--line2); color: var(--text); }
+  .form-tag { font-family: var(--mono); font-size: 10px; padding: 3px 8px; border: 1px solid var(--line2); color: var(--text2); letter-spacing: 0.06em; display: inline-block; }
+  .form-tag.gold { color: var(--gold); border-color: rgba(201,165,82,0.3); }
+  .form-tag.add { opacity: 0.5; cursor: pointer; }
+  .form-tag.add:hover { opacity: 1; border-color: var(--line3); color: var(--gold); }
+  .form-tag-list { display: flex; gap: 4px; flex-wrap: wrap; }
+  .form-hint { font-family: var(--mono); font-size: 9px; color: var(--text3); margin-top: 4px; letter-spacing: 0.05em; font-style: italic; }
+  .form-link { font-family: var(--serif); font-size: 13px; color: var(--text); padding: 8px 12px; border: 1px solid var(--line); background: var(--bg2); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 180ms; margin-bottom: 4px; }
+  .form-link:hover { border-color: var(--line3); background: rgba(201,165,82,0.04); }
+  .form-link-meta { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .form-link-arrow { color: var(--gold); }
+  .form-bene-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); background: var(--bg2); margin-bottom: 4px; }
+  .form-bene-row .own-pip { width: 22px; height: 22px; }
+  .form-bene-name { flex: 1; font-family: var(--serif); font-size: 13px; }
+  .form-bene-meta { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+  .form-bene-share { font-family: var(--mono); font-size: 12px; color: var(--gold); }
+  .form-readonly { color: var(--text2); font-style: italic; }
+
+  /* Lot table inside detail */
+  .mini-table { width: 100%; border: 1px solid var(--line); margin-top: 4px; }
+  .mini-table th, .mini-table td { padding: 6px 8px; font-family: var(--mono); font-size: 10px; border-bottom: 1px solid var(--line); }
+  .mini-table th { font-size: 9px; color: var(--text3); letter-spacing: 0.1em; background: var(--bg2); }
+  .mini-table td { color: var(--text2); }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .mini-table td.num { text-align: right; color: var(--text); }
+
+  .progress-mini { position: relative; height: 4px; background: var(--bg3); margin: 6px 0; }
+  .progress-mini-fill { height: 100%; background: linear-gradient(90deg, var(--goldL), var(--gold)); }
+
+  /* Detail footer */
+  .detail-foot { padding: 14px 28px; border-top: 1px solid var(--line2); background: var(--bg); display: flex; justify-content: space-between; align-items: center; position: sticky; bottom: 0; }
+  .detail-foot-meta { font-family: var(--mono); font-size: 9px; color: var(--text3); letter-spacing: 0.08em; }
+  .detail-foot-actions { display: flex; gap: 8px; }
+
+  /* Empty state */
+  .empty-state { padding: 40px 28px; text-align: center; color: var(--text3); }
+  .empty-state-icon { color: var(--text4); margin-bottom: 12px; }
+  .empty-state-text { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--text2); }
+  .empty-state-hint { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 8px; letter-spacing: 0.08em; }
+
+  /* Read-only banner for derived data */
+  .readonly-banner {
+    padding: 12px 16px; background: rgba(201,165,82,0.04);
+    border: 1px solid var(--line2); border-left: 2px solid var(--gold);
+    margin-bottom: 16px; display: flex; gap: 12px; align-items: center;
+  }
+  .readonly-banner-text { flex: 1; font-family: var(--mono); font-size: 11px; color: var(--text2); letter-spacing: 0.05em; }
+  .readonly-banner-text strong { color: var(--gold); font-weight: 500; }
+  .readonly-banner-action { font-family: var(--mono); font-size: 10px; color: var(--gold); padding: 4px 10px; border: 1px solid var(--line2); cursor: pointer; letter-spacing: 0.1em; }
+  .readonly-banner-action:hover { border-color: var(--gold); }
+
+  /* Status bar */
+  .statusbar { grid-area: status; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-top: 1px solid var(--line2); background: var(--bg); font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.08em; }
+  .sb-stat-group { display: flex; align-items: center; gap: 16px; }
+  .sb-stat { display: flex; align-items: center; gap: 6px; }
+  .sb-stat-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .sb-stat.ok .sb-stat-dot { background: var(--goldL); }
+  .sb-stat.warn .sb-stat-dot { background: var(--gold); }
+  .sb-stat-label { color: var(--text2); }
+  .sb-shortcuts { display: flex; gap: 14px; }
+  .sb-sc { display: flex; align-items: center; gap: 4px; }
+  .sb-sc .kbd { font-size: 8px; }
+  .sb-sc-label { color: var(--text3); }
+
+  /* Posting table for journal entries */
+  .posting-table { width: 100%; border: 1px solid var(--line); margin-top: 6px; }
+  .posting-table td { padding: 8px 10px; font-family: var(--mono); font-size: 11px; border-bottom: 1px solid var(--line); }
+  .posting-table tr:last-child td { border-bottom: none; }
+  .posting-side-cell { width: 32px; }
+  .posting-badge { font-family: var(--mono); font-size: 9px; padding: 1px 6px; letter-spacing: 0.1em; border: 1px solid; display: inline-block; }
+  .posting-badge.dr { color: var(--goldL); border-color: var(--goldL); }
+  .posting-badge.cr { color: var(--goldD); border-color: var(--goldD); }
+  .posting-acct { color: var(--gold); }
+  .posting-name { color: var(--text2); margin-left: 6px; font-family: var(--sans); }
+  .posting-amt { font-family: var(--mono); text-align: right; color: var(--text); }
+
+  /* Audit log timeline */
+  .audit-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background 180ms; }
+  .audit-row:hover { background: rgba(201,165,82,0.035); }
+  .audit-time { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.05em; }
+  .audit-actor { font-family: var(--serif); font-size: 12px; font-style: italic; color: var(--text2); margin-top: 2px; }
+  .audit-content {}
+  .audit-action { font-family: var(--mono); font-size: 10px; color: var(--gold); letter-spacing: 0.1em; }
+  .audit-summary { font-size: 13px; color: var(--text); margin-top: 4px; }
+  .audit-changes { display: flex; gap: 8px; margin-top: 8px; font-family: var(--mono); font-size: 10px; }
+  .audit-change-old { color: var(--rust); text-decoration: line-through; opacity: 0.7; }
+  .audit-change-arrow { color: var(--text3); }
+  .audit-change-new { color: var(--goldL); }
+
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+  /* Hidden by default for views */
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="tb-brand">
+      <span class="tb-brand-logo" id="tb-logo"></span>
+      <span class="tb-brand-name">YOURTIME</span>
+      <span class="tb-brand-tag">管理介面</span>
+    </div>
+    <div class="tb-breadcrumb">
+      <span class="tb-crumb">紀錄資料</span>
+      <span class="tb-crumb-sep">/</span>
+      <span class="tb-crumb active" id="crumb-active">帳戶</span>
+    </div>
+    <div class="tb-search">
+      <span class="tb-search-icon" id="tb-search-icon"></span>
+      <input class="tb-search-input" placeholder="搜尋任何項目 · 帳戶、持倉、關係人、交易編號…">
+      <span class="tb-kbd"><span class="kbd">⌘</span><span class="kbd">K</span></span>
+    </div>
+    <div class="tb-right">
+      <div class="tb-sync"><span class="tb-sync-dot"></span><span class="tb-sync-text">已同步 · 2 分鐘前</span></div>
+      <div class="tb-user"><div class="tb-avatar">I</div><span class="tb-user-name">Ian H.</span></div>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-section-title">紀錄資料</div>
+      <div class="sb-item" data-view="parties"><span class="sb-icon" data-icon="users"></span><span class="sb-label">關係人</span><span class="sb-count">4</span></div>
+      <div class="sb-item active" data-view="accounts"><span class="sb-icon" data-icon="wallet"></span><span class="sb-label">帳戶</span><span class="sb-count">6</span></div>
+      <div class="sb-item" data-view="holdings"><span class="sb-icon" data-icon="trending"></span><span class="sb-label">持倉</span><span class="sb-count">2</span></div>
+      <div class="sb-item" data-view="liabilities"><span class="sb-icon" data-icon="creditcard"></span><span class="sb-label">負債</span><span class="sb-count">3</span></div>
+      <div class="sb-item" data-view="goals"><span class="sb-icon" data-icon="target"></span><span class="sb-label">理財目標</span><span class="sb-count">2</span></div>
+      <div class="sb-item" data-view="insurance"><span class="sb-icon" data-icon="shield"></span><span class="sb-label">保險</span><span class="sb-count">1</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-title">交易紀錄</div>
+      <div class="sb-item" data-view="journal"><span class="sb-icon" data-icon="book"></span><span class="sb-label">分錄</span><span class="sb-count">142</span></div>
+      <div class="sb-item" data-view="fxrates"><span class="sb-icon" data-icon="exchange"></span><span class="sb-label">匯率</span><span class="sb-count">3</span></div>
+      <div class="sb-item" data-view="recurring"><span class="sb-icon" data-icon="repeat"></span><span class="sb-label">週期項目</span><span class="sb-count">1</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-title">計算 · 衍生</div>
+      <div class="sb-item" data-view="ratios"><span class="sb-icon" data-icon="sliders"></span><span class="sb-label">財務比率</span><span class="sb-count">7</span></div>
+      <div class="sb-item" data-view="allocation"><span class="sb-icon" data-icon="pie"></span><span class="sb-label">資產配置</span><span class="sb-count">4</span></div>
+      <div class="sb-item" data-view="stress"><span class="sb-icon" data-icon="alert"></span><span class="sb-label">壓力測試</span><span class="sb-count">2</span></div>
+      <div class="sb-item" data-view="flags"><span class="sb-icon" data-icon="refresh"></span><span class="sb-label">健康警示</span><span class="sb-count">3</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-section-title">系統</div>
+      <div class="sb-item" data-view="schema"><span class="sb-icon" data-icon="check"></span><span class="sb-label">資料結構 · v3.0</span><span class="sb-count">✓</span></div>
+      <div class="sb-item" data-view="audit"><span class="sb-icon" data-icon="clock"></span><span class="sb-label">稽核紀錄</span><span class="sb-count">847</span></div>
+      <div class="sb-item" data-view="backups"><span class="sb-icon" data-icon="archive"></span><span class="sb-label">備份快照</span><span class="sb-count">28</span></div>
+      <div class="sb-item" data-view="access"><span class="sb-icon" data-icon="key"></span><span class="sb-label">存取權限 · 2 位查閱者</span><span class="sb-count"></span></div>
+      <div class="sb-item" data-view="settings"><span class="sb-icon" data-icon="settings"></span><span class="sb-label">設定</span><span class="sb-count"></span></div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-doc-label">目前管理之文件</div>
+      <div class="sb-doc-id"><span>doc_01HZK8Q7A3NCSR</span><span class="chev" data-icon="chevron-down"></span></div>
+    </div>
+  </aside>
+
+  <main class="content" id="content"></main>
+
+  <aside class="detail" id="detail"></aside>
+
+  <footer class="statusbar">
+    <div class="sb-stat-group">
+      <div class="sb-stat ok"><span class="sb-stat-dot"></span><span class="sb-stat-label">資料結構已驗證</span><span>· 0 錯誤</span></div>
+      <div class="sb-stat"><span>847 筆稽核事件 · 最近 @ 2026-04-23 09:24</span></div>
+      <div class="sb-stat warn"><span class="sb-stat-dot"></span><span class="sb-stat-label">衍生資料過期</span><span>· 待重新計算</span></div>
+    </div>
+    <div class="sb-shortcuts">
+      <div class="sb-sc"><span class="kbd">⌘</span><span class="kbd">K</span><span class="sb-sc-label">指令</span></div>
+      <div class="sb-sc"><span class="kbd">⌘</span><span class="kbd">N</span><span class="sb-sc-label">新增</span></div>
+      <div class="sb-sc"><span class="kbd">⌘</span><span class="kbd">F</span><span class="sb-sc-label">搜尋</span></div>
+      <div class="sb-sc"><span class="kbd">/</span><span class="sb-sc-label">篩選</span></div>
+      <div class="sb-sc"><span class="kbd">?</span><span class="sb-sc-label">說明</span></div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // ── ICONS ──
+  const ICONS = {
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    trending:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    creditcard:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+    target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+    book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+    exchange:'<path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/>',
+    repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    sliders:'<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+    pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+    alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    archive:'<rect width="20" height="5" x="2" y="3"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+    'archive-small':'<rect width="20" height="5" x="2" y="3"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+    key:'<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+    settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+    download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    sort:'<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/>',
+    more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+    copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    'copy-small':'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    'chevron-down':'<polyline points="6 9 12 15 18 9"/>',
+    edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+    lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  };
+  function svgIcon(key, size = 14, sw = 1.6) {
+    return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[key] || ''}</svg>`;
+  }
+  function brandLogoSVG(size = 28) {
+    const w = size; const h = Math.round(size * 1.3);
+    return `<svg width="${w}" height="${h}" viewBox="0 0 100 130" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M40 50 L34 28 L26 38 L18 16 L8 24 L12 6"/><path d="M26 38 L20 32"/><path d="M18 16 L13 14"/><path d="M60 50 L66 28 L74 38 L82 16 L92 24 L88 6"/><path d="M74 38 L80 32"/><path d="M82 16 L87 14"/><path d="M40 50 Q40 66 44 78 L50 102 L56 78 Q60 66 60 50 Z"/><line x1="50" y1="50" x2="50" y2="100"/><path d="M44 60 Q47 70 50 78"/><path d="M56 60 Q53 70 50 78"/><path d="M40 50 Q45 46 50 46 Q55 46 60 50"/></svg>`;
+  }
+  document.getElementById('tb-logo').innerHTML = brandLogoSVG(26);
+  document.getElementById('tb-search-icon').innerHTML = svgIcon('search', 12, 1.5);
+
+  const fmt = n => new Intl.NumberFormat('zh-TW').format(Math.round(n));
+
+  // ──────────────────────────────────────────────
+  //   VIEWS REGISTRY
+  //   Each view returns: { breadcrumb, content, detail }
+  // ──────────────────────────────────────────────
+  const VIEWS = {};
+
+  // --- shared helpers ---
+  function pageHead(title, strong, meta, actions) {
+    return `<div class="page-head">
+      <div>
+        <h1 class="page-title">${title} <span class="strong">${strong}</span></h1>
+        <div class="page-meta">${meta}</div>
+      </div>
+      <div class="page-actions">${actions}</div>
+    </div>`;
+  }
+  function metaItem(text) { return `<span>${text}</span>`; }
+  const metaDot = '<span class="page-meta-dot"></span>';
+  function metaPill(text, cls = '') { return `<span class="meta-pill ${cls}">${text}</span>`; }
+  function newButton(label) { return `<button class="btn btn-primary">${svgIcon('plus', 12, 2)} ${label}</button>`; }
+  const stdActions = `
+    <button class="btn btn-icon" title="Filter">${svgIcon('filter', 12)}</button>
+    <button class="btn btn-icon" title="Sort">${svgIcon('sort', 12)}</button>
+    <button class="btn btn-icon" title="Export">${svgIcon('download', 12)}</button>
+    <button class="btn btn-icon" title="More">${svgIcon('more', 12)}</button>`;
+
+  function tableFoot(label, total) {
+    return `<div class="table-foot">
+      <span>${label}</span>
+      <div class="table-foot-pages">
+        <span>1–${total}</span>
+        <button class="pager-btn disabled">‹</button>
+        <span class="pager-cur">1</span>
+        <button class="pager-btn disabled">›</button>
+      </div>
+    </div>`;
+  }
+
+  function detailHead(badges, title, id, meta, hasActions = true) {
+    return `<div class="detail-head">
+      <div class="detail-head-row">
+        <div class="detail-head-tags">${badges}</div>
+        ${hasActions ? `<div class="detail-head-actions">
+          <button class="det-iconbtn" title="Duplicate">${svgIcon('copy', 12)}</button>
+          <button class="det-iconbtn" title="Archive">${svgIcon('archive-small', 12)}</button>
+          <button class="det-iconbtn" title="Delete">${svgIcon('trash', 12)}</button>
+        </div>` : ''}
+      </div>
+      <div class="detail-title-wrap">
+        <input class="detail-title-edit" value="${title}" />
+        <div class="detail-id">
+          <span>${id}</span>
+          <span class="detail-id-copy">${svgIcon('copy-small', 11)}</span>
+          <span style="color: var(--text4)">·</span>
+          ${meta}
+        </div>
+      </div>
+    </div>`;
+  }
+  function tabs(items, activeIdx = 0) {
+    return `<div class="detail-tabs">${items.map((t, i) => `<div class="det-tab${i === activeIdx ? ' active' : ''}">${t}</div>`).join('')}</div>`;
+  }
+  function formSection(title, meta, body) {
+    return `<div class="form-section">
+      <div class="form-section-title"><span>${title}</span><span class="form-section-meta">${meta}</span></div>
+      ${body}
+    </div>`;
+  }
+  function formRow(label, value, req = false) {
+    return `<div class="form-row">
+      <div class="form-label">${label}${req ? '<span class="req">*</span>' : ''}</div>
+      <div class="form-value">${value}</div>
+    </div>`;
+  }
+  function detailFoot(meta, isReadonly = false) {
+    if (isReadonly) {
+      return `<div class="detail-foot">
+        <span class="detail-foot-meta">${meta}</span>
+        <div class="detail-foot-actions">
+          <button class="btn">${svgIcon('refresh', 11)} 重新計算</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="detail-foot">
+      <span class="detail-foot-meta">${meta}</span>
+      <div class="detail-foot-actions">
+        <button class="btn">放棄</button>
+        <button class="btn btn-primary">儲存變更</button>
+      </div>
+    </div>`;
+  }
+
+  // ──────────────────────────────────────────────
+  //   1. PARTIES
+  // ──────────────────────────────────────────────
+  const PARTIES_DATA = [
+    { id: 'par_ian',     name: 'Ian Hsieh',  type: 'individual', relation: 'self',   birth: '1985-03-12', tax: 'A123456789', kyc: 'verified', status: 'active', refs: 9, selected: true },
+    { id: 'par_spouse',  name: '配偶',         type: 'individual', relation: 'spouse', birth: '1987-08-04', tax: 'B987654321', kyc: 'verified', status: 'active', refs: 4 },
+    { id: 'par_child01', name: '長子',         type: 'individual', relation: 'child',  birth: '2020-05-22', tax: '—',           kyc: 'minor',    status: 'active', refs: 2 },
+    { id: 'par_child02', name: '長女',         type: 'individual', relation: 'child',  birth: '2022-11-08', tax: '—',           kyc: 'minor',    status: 'active', refs: 2 },
+  ];
+  VIEWS.parties = () => ({
+    breadcrumb: '關係人',
+    content: pageHead('關係人', '管理',
+      metaItem('4 筆紀錄') + metaDot + metaItem('1 本人 · 1 配偶 · 2 子女') + metaDot + metaItem('上次編輯 · 12 天前') + metaPill('資料結構 v3.0 ✓'),
+      stdActions + newButton('新增關係人')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">4</span></button>
+        <button class="chip">本人 <span class="chip-count">1</span></button>
+        <button class="chip">配偶 <span class="chip-count">1</span></button>
+        <button class="chip">子女 <span class="chip-count">2</span></button>
+        <button class="chip">信託 <span class="chip-count">0</span></button>
+        <span class="filter-sep"></span>
+        <button class="chip">+ 新增篩選</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>姓名</th><th>關係</th><th>類型</th><th>出生年</th><th>稅籍編號</th><th>KYC</th><th>引用</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${PARTIES_DATA.map(p => `
+          <tr class="${p.selected ? 'selected' : ''}" data-pid="${p.id}">
+            <td><span class="cb${p.selected ? ' checked' : ''}"></span></td>
+            <td class="id">${p.id}</td>
+            <td class="name">${p.name}</td>
+            <td class="mono"><span class="form-tag${p.relation === 'self' ? ' gold' : ''}">${p.relation}</span></td>
+            <td class="mono">${p.type}</td>
+            <td class="mono">${p.birth}</td>
+            <td class="mono" style="color: var(--text3);">${p.tax}</td>
+            <td><span class="status-pill status-${p.kyc === 'verified' ? 'valid' : 'draft'}">${p.kyc === 'verified' ? '已驗證' : p.kyc === 'minor' ? '未成年' : p.kyc}</span></td>
+            <td class="mono" style="color: var(--gold);">${p.refs} 引用</td>
+            <td><span class="status-pill status-active">啟用中</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 4 筆 · 顯示 4 筆', 4)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag gold">個人 · 本人</span><span class="status-pill status-valid">已驗證</span>`,
+      'Ian Hsieh', 'par_ian', `<span>建立於 2023-01-15</span>`
+    ) + tabs(['識別資料', '聯絡方式', '稅務', 'KYC', '引用關係', '稽核紀錄']) + `
+      <div class="detail-body">
+        ${formSection('識別資料', '必填欄位',
+          formRow('編號', `<input class="form-input" value="par_ian" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('類型', `<select class="form-input form-select"><option>個人</option><option>法人</option><option>信託</option></select>`, true) +
+          formRow('關係', `<select class="form-input form-select"><option>本人</option><option>配偶</option><option>子女</option><option>父母</option></select>`, true) +
+          formRow('顯示名稱', `<input class="form-input" value="Ian Hsieh" />`, true) +
+          formRow('法定姓名', `<input class="form-input" value="謝昀" />`) +
+          formRow('出生日期', `<input class="form-input short" value="1985-03-12" />`) +
+          formRow('國籍', `<select class="form-input form-select short"><option>TW</option><option>US</option><option>HK</option></select>`)
+        )}
+        ${formSection('聯絡方式', '選填',
+          formRow('Email', `<input class="form-input" value="ian@yourtime.tw" />`) +
+          formRow('電話', `<input class="form-input" value="+886-912-345-678" />`) +
+          formRow('地址', `<textarea class="form-textarea">桃園市桃園區中路X街X號 5F</textarea>`)
+        )}
+        ${formSection('稅務 & KYC', '敏感資料',
+          formRow('稅籍編號', `<input class="form-input" value="A123456789" type="password" /><span class="det-iconbtn">${svgIcon('lock', 11)}</span>`) +
+          formRow('稅務居住地', `<select class="form-input form-select short"><option>TW</option></select>`) +
+          formRow('KYC 狀態', `<span class="form-tag gold">已驗證</span>`) +
+          formRow('KYC 日期', `<input class="form-input short" value="2023-01-15" />`) +
+          formRow('文件', `<span class="form-tag">護照_TW.pdf · 2.3 MB</span>`)
+        )}
+        ${formSection('引用關係', '9 個項目引用此人',
+          ['acc_cathay_twd · 100% owner','acc_brokerage_yuanta · 100% owner','acc_home_taoyuan · 50% joint','hld_2330tw · indirect','pol_fubon_endow01 · owner & insured'].map(r =>
+            `<div class="form-link"><div><div>${r.split(' · ')[0]}</div><div class="form-link-meta">${r.split(' · ')[1] || ''}</div></div><span class="form-link-arrow">→</span></div>`
+          ).join('') + `<div class="form-hint">+ 4 more references — see full list in REFERENCES tab</div>`
+        )}
+      </div>` + detailFoot('編輯者 Ian H. · 12 天前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   2. ACCOUNTS
+  // ──────────────────────────────────────────────
+  const ACC_DATA = [
+    { id: 'acc_home_taoyuan',     name: '桃園中路住家',  cls: 'real_estate', clsLabel: 'real_estate.residential', ccy: 'TWD', amount: 18500000, ownership: [{p:'本',j:true},{p:'配',j:true}], share: '50/50', asOf: '2026-04-01', asOfRel: '22 天前', status: 'valid', selected: true },
+    { id: 'acc_brokerage_yuanta', name: '元大證券',      cls: 'invest',      clsLabel: 'investment.brokerage',    ccy: 'TWD', amount: 1827250,  ownership: [{p:'本'}], share: '100%', asOf: '2026-04-23', asOfRel: '今日',  status: 'valid' },
+    { id: 'acc_vehicle_tesla',    name: 'Tesla Model 3', cls: 'vehicle',     clsLabel: 'personal_use.vehicle',    ccy: 'TWD', amount: 1200000,  ownership: [{p:'本'}], share: '100%', asOf: '2026-04-01', asOfRel: '22 天前', status: 'stale' },
+    { id: 'acc_joint_household',  name: '家務共用金',    cls: 'bank',        clsLabel: 'liquid.bank.checking',    ccy: 'TWD', amount: 200000,   ownership: [{p:'本',j:true},{p:'配',j:true}], share: '50/50', asOf: '2026-04-23', asOfRel: '今日',  status: 'valid' },
+    { id: 'acc_fubon_usd',        name: '富邦外幣帳戶',  cls: 'bank',        clsLabel: 'liquid.bank.savings',     ccy: 'USD', amount: 5000,     ownership: [{p:'本'}], share: '100%', asOf: '2026-04-23', asOfRel: '今日',  status: 'valid' },
+    { id: 'acc_cathay_twd',       name: '國泰世華活存',  cls: 'bank',        clsLabel: 'liquid.bank.checking',    ccy: 'TWD', amount: 150000,   ownership: [{p:'本'}], share: '100%', asOf: '2026-04-23', asOfRel: '今日',  status: 'valid' },
+  ];
+  VIEWS.accounts = () => ({
+    breadcrumb: '帳戶',
+    content: pageHead('帳戶', '管理',
+      metaItem('6 筆紀錄') + metaDot + metaItem('5 啟用中 · 1 已封存') + metaDot + metaItem('上次編輯 · 3 小時前') + metaPill('資料結構 v3.0 ✓'),
+      stdActions + newButton('新增帳戶')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">6</span></button>
+        <button class="chip">流動資產 <span class="chip-count">3</span></button>
+        <button class="chip">投資 <span class="chip-count">1</span></button>
+        <button class="chip">不動產 <span class="chip-count">1</span></button>
+        <button class="chip">交通工具 <span class="chip-count">1</span></button>
+        <span class="filter-sep"></span>
+        <span class="filter-tag">分類：現金流 <span class="filter-tag-x">×</span></span>
+        <span class="filter-tag">所有人：par_ian <span class="filter-tag-x">×</span></span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>名稱</th><th>分類</th><th>幣別</th>
+          <th class="num">餘額 <span class="sort-mark">↓</span></th><th>所有權</th><th>截止日</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${ACC_DATA.map(a => `
+          <tr class="${a.selected ? 'selected' : ''}">
+            <td><span class="cb${a.selected ? ' checked' : ''}"></span></td>
+            <td class="id">${a.id}</td>
+            <td class="name">${a.name}</td>
+            <td><span class="class-badge ${a.cls}">${a.clsLabel}</span></td>
+            <td class="mono">${a.ccy}</td>
+            <td class="num">${fmt(a.amount)}</td>
+            <td><div class="own-list">${a.ownership.map(o => `<span class="own-pip${o.j ? ' joint' : ''}">${o.p}</span>`).join('')}<span class="own-share">${a.share}</span></div></td>
+            <td><span class="mono" style="color: var(--text2);">${a.asOf}</span><span class="mono" style="color: var(--text3); margin-left: 4px; font-size: 9px;">${a.asOfRel}</span></td>
+            <td><span class="status-pill status-${a.status}">${ ({valid:'有效',warn:'警示',stale:'過期',draft:'草稿'})[a.status] || a.status }</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 6 筆 · 顯示 6 筆', 6)}</div>`,
+    detail: detailHead(
+      `<span class="class-badge real_estate">asset.real_estate.residential</span><span class="status-pill status-valid">有效</span>`,
+      '桃園中路住家', 'acc_home_taoyuan', `<span>建立於 2019-06-15</span>`
+    ) + tabs(['識別資料', '財務資料', '所有權', '不動產資訊', '關聯項目', '稽核紀錄']) + `
+      <div class="detail-body">
+        ${formSection('識別資料', '必填欄位',
+          formRow('編號', `<input class="form-input" value="acc_home_taoyuan" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('分類', `<select class="form-input form-select"><option>asset.real_estate.residential</option></select>`, true) +
+          formRow('名稱', `<input class="form-input" value="桃園中路住家" />`, true) +
+          formRow('機構', `<input class="form-input" value="不動產 · 自有" />`) +
+          formRow('分類層', `<span class="form-tag gold">遺產</span>`) +
+          formRow('標籤', `<div class="form-tag-list"><span class="form-tag">#primary_residence</span><span class="form-tag">#joint</span><span class="form-tag add">+ 新增</span></div>`)
+        )}
+        ${formSection('財務資料 · 估值', '上次更新 22 天前',
+          formRow('幣別', `<select class="form-input form-select short"><option>TWD</option></select>`) +
+          formRow('金額', `<input class="form-input" value="18,500,000.00" style="text-align: right;" />`, true) +
+          formRow('截止日', `<input class="form-input short" value="2026-04-01" />`) +
+          formRow('估值方法', `<select class="form-input form-select"><option>專業估價</option></select>`) +
+          formRow('來源', `<input class="form-input" value="實價登錄推估" />`)
+        )}
+        ${formSection('所有權 · 2 位關係人', '合計 100%',
+          `<div class="form-bene-row"><span class="own-pip joint">本</span><div class="form-bene-name">Ian Hsieh<div class="form-bene-meta">par_ian · 本人</div></div><span class="form-bene-share">50%</span></div>
+           <div class="form-bene-row"><span class="own-pip joint">配</span><div class="form-bene-name">配偶<div class="form-bene-meta">par_spouse · 配偶</div></div><span class="form-bene-share">50%</span></div>` +
+          formRow('新增關係人', `<select class="form-input form-select"><option>— 選擇關係人 —</option></select>`)
+        )}
+        ${formSection('不動產細節', '房地產專屬欄位',
+          formRow('地址', `<textarea class="form-textarea">桃園市桃園區中路X街X號</textarea>`) +
+          formRow('面積', `<input class="form-input tiny" value="99.17" /><span class="form-tag">m²</span><span class="form-hint">≈ 30 坪</span>`) +
+          formRow('取得日', `<input class="form-input short" value="2019-06-15" />`) +
+          formRow('取得成本', `<input class="form-input" value="15,000,000" style="text-align: right;" />`) +
+          formRow('增值', `<span class="form-readonly">+23.3%（計算結果）</span>`)
+        )}
+        ${formSection('關聯項目', '2 個引用',
+          `<div class="form-link"><div><div>臺銀自住房貸</div><div class="form-link-meta">lia_mortgage_bot · liability.installment.mortgage</div></div><span class="form-link-arrow">→</span></div>
+           <div class="form-link"><div><div>長子 / 長女 · 遺產受益人</div><div class="form-link-meta">par_child01 50% · par_child02 50%</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('編輯者 Ian H. · 3 小時前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   3. HOLDINGS
+  // ──────────────────────────────────────────────
+  const HOLD_DATA = [
+    { id: 'hld_2330tw', ticker: '2330.TW', name: '台積電', type: 'equity', acct: 'acc_brokerage_yuanta', qty: 1000, cost: 640, price: 800, value: 800000, gain: 160000, gainPct: 0.250, status: 'valid', selected: true },
+    { id: 'hld_btc',    ticker: 'BTC',     name: 'Bitcoin', type: 'crypto', acct: 'acc_brokerage_yuanta', qty: 0.5, cost: 2336400, price: 2109250, value: 1054625, gain: -113575, gainPct: -0.0972, status: 'valid' },
+  ];
+  VIEWS.holdings = () => ({
+    breadcrumb: '持倉',
+    content: pageHead('持倉', '管理',
+      metaItem('2 筆紀錄') + metaDot + metaItem('1 股票 · 1 加密貨幣') + metaDot + metaItem('總市值 · 1,854,625 TWD') + metaPill('即時報價'),
+      stdActions + newButton('新增持倉')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">2</span></button>
+        <button class="chip">股票 <span class="chip-count">1</span></button>
+        <button class="chip">加密貨幣 <span class="chip-count">1</span></button>
+        <button class="chip">債券 <span class="chip-count">0</span></button>
+        <button class="chip">ETF <span class="chip-count">0</span></button>
+        <span class="filter-sep"></span>
+        <button class="chip">獲利 (1)</button>
+        <button class="chip">虧損 (1)</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>代號</th><th>名稱</th><th>類型</th><th>帳戶</th>
+          <th class="num">數量</th><th class="num">均價</th><th class="num">現價</th>
+          <th class="num">市值 <span class="sort-mark">↓</span></th><th class="num">損益</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${HOLD_DATA.map(h => {
+          const pos = h.gain >= 0;
+          return `<tr class="${h.selected ? 'selected' : ''}">
+            <td><span class="cb${h.selected ? ' checked' : ''}"></span></td>
+            <td class="mono" style="color: var(--gold);">${h.ticker}</td>
+            <td class="name">${h.name}</td>
+            <td><span class="class-badge ${h.type === 'equity' ? 'equity' : 'crypto'}">${h.type}</span></td>
+            <td class="id">${h.acct}</td>
+            <td class="num">${h.qty}</td>
+            <td class="num">${fmt(h.cost)}</td>
+            <td class="num">${fmt(h.price)}</td>
+            <td class="num">${fmt(h.value)}</td>
+            <td class="num" style="color: ${pos ? 'var(--goldL)' : 'var(--rust)'};">${pos ? '+' : ''}${fmt(h.gain)}<br><span style="font-size: 9px; opacity: 0.8;">${pos ? '+' : ''}${(h.gainPct*100).toFixed(2)}%</span></td>
+            <td><span class="status-pill status-${h.status}">${ ({valid:'即時',stale:'過期'})[h.status] || h.status }</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>${tableFoot('共 2 筆 · 顯示 2 筆', 2)}</div>`,
+    detail: detailHead(
+      `<span class="class-badge equity">equity · TWSE</span><span class="status-pill status-valid">即時</span>`,
+      '台積電 (2330.TW)', 'hld_2330tw', `<span>首次取得 2023-08-10</span>`
+    ) + tabs(['識別資料', '計價', '持有批次', '收益', '託管', '稽核紀錄']) + `
+      <div class="detail-body">
+        ${formSection('證券識別資料', '必填欄位',
+          formRow('編號', `<input class="form-input" value="hld_2330tw" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('代號', `<input class="form-input short" value="2330.TW" />`, true) +
+          formRow('名稱', `<input class="form-input" value="台積電" />`, true) +
+          formRow('類型', `<select class="form-input form-select"><option>股票</option><option>ETF</option><option>債券</option><option>加密貨幣</option></select>`, true) +
+          formRow('交易所', `<select class="form-input form-select short"><option>XTAI</option></select>`) +
+          formRow('ISIN', `<input class="form-input" value="TW0002330008" />`) +
+          formRow('產業', `<span class="form-tag">科技 · 半導體</span>`)
+        )}
+        ${formSection('計價', '上次抓取 2 分鐘前',
+          formRow('現價', `<input class="form-input short" value="800" /><span class="form-tag">TWD</span>`) +
+          formRow('數量', `<input class="form-input short" value="1000" />`, true) +
+          formRow('市值', `<span class="form-readonly">800,000 TWD（計算結果）</span>`) +
+          formRow('報價來源', `<select class="form-input form-select"><option>TWSE</option></select>`) +
+          formRow('報價時間', `<input class="form-input short" value="2026-04-22" />`)
+        )}
+        ${formSection('持有批次 · 共 2 筆', '長期持有 · 2 筆', `
+          <table class="mini-table">
+            <thead><tr><th>取得日</th><th>數量</th><th class="num">單位成本</th><th class="num">總成本</th><th>性質</th></tr></thead>
+            <tbody>
+              <tr><td>2023-08-10</td><td>500</td><td class="num">560</td><td class="num">280,000</td><td><span class="form-tag gold">長期持有</span></td></tr>
+              <tr><td>2025-11-02</td><td>500</td><td class="num">720</td><td class="num">360,000</td><td><span class="form-tag gold">長期持有</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top: 8px;"><button class="btn">${svgIcon('plus', 11, 2)} 新增持有批次</button></div>`
+        )}
+        ${formSection('收益', '股利 / 配息',
+          formRow('年化殖利率', `<input class="form-input tiny" value="1.50" /><span class="form-tag">%</span>`) +
+          formRow('配息月份', `<div class="form-tag-list"><span class="form-tag gold">3</span><span class="form-tag gold">6</span><span class="form-tag gold">9</span><span class="form-tag gold">12</span></div>`) +
+          formRow('預估年收', `<span class="form-readonly">12,000 TWD（計算結果）</span>`)
+        )}
+        ${formSection('託管', '1 個引用',
+          `<div class="form-link"><div><div>元大證券</div><div class="form-link-meta">acc_brokerage_yuanta · investment.brokerage</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('系統編輯 · 2 分鐘前（報價同步）')
+  });
+
+  // ──────────────────────────────────────────────
+  //   4. LIABILITIES
+  // ──────────────────────────────────────────────
+  const LIAB_DATA = [
+    { id: 'lia_mortgage_bot', name: '臺銀自住房貸', kind: 'mortgage',    inst: '臺灣銀行', balance: 12000000, rate: 2.15, due: '2026-05-05', term: '30 yr', status: 'active', selected: true },
+    { id: 'lia_cc_ctbc',      name: '中信信用卡',     kind: 'creditcard',  inst: '中國信託', balance: 15000,    rate: 15.00, due: '2026-05-15', term: 'revolving', status: 'active' },
+    { id: 'rec_worldgym',     name: 'World Gym 兩年約', kind: 'subscription', inst: 'World Gym', balance: 18032, rate: null, due: '2026-05-01', term: '14 mo left', status: 'active' },
+  ];
+  VIEWS.liabilities = () => ({
+    breadcrumb: '負債',
+    content: pageHead('負債', '管理',
+      metaItem('3 筆紀錄') + metaDot + metaItem('1 房貸 · 1 循環 · 1 訂閱') + metaDot + metaItem('合計 · 12,033,032 TWD'),
+      stdActions + newButton('新增負債')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">3</span></button>
+        <button class="chip">房貸 <span class="chip-count">1</span></button>
+        <button class="chip">循環信用 <span class="chip-count">1</span></button>
+        <button class="chip">分期 <span class="chip-count">0</span></button>
+        <button class="chip">訂閱 <span class="chip-count">1</span></button>
+        <span class="filter-sep"></span>
+        <button class="chip">本月到期 <span class="chip-count">3</span></button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>名稱</th><th>類型</th><th>機構</th>
+          <th class="num">餘額 <span class="sort-mark">↓</span></th><th class="num">年利率</th><th>下次到期</th><th>期間</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${LIAB_DATA.map(l => `
+          <tr class="${l.selected ? 'selected' : ''}">
+            <td><span class="cb${l.selected ? ' checked' : ''}"></span></td>
+            <td class="id">${l.id}</td>
+            <td class="name">${l.name}</td>
+            <td><span class="class-badge ${l.kind}">${l.kind}</span></td>
+            <td class="mono">${l.inst}</td>
+            <td class="num" style="color: var(--rust);">−${fmt(l.balance)}</td>
+            <td class="num">${l.rate !== null ? l.rate.toFixed(2) + '%' : '—'}</td>
+            <td class="mono">${l.due}</td>
+            <td class="mono">${l.term}</td>
+            <td><span class="status-pill status-active">啟用中</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 3 筆 · 顯示 3 筆', 3)}</div>`,
+    detail: detailHead(
+      `<span class="class-badge mortgage">liability.installment.mortgage</span><span class="status-pill status-active">啟用中</span>`,
+      '臺銀自住房貸', 'lia_mortgage_bot', `<span>起貸 2019-07-01</span>`
+    ) + tabs(['識別資料', '條款', '攤還明細', '所有權', '擔保品', '稽核紀錄']) + `
+      <div class="detail-body">
+        ${formSection('識別資料', '必填欄位',
+          formRow('編號', `<input class="form-input" value="lia_mortgage_bot" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('分類', `<select class="form-input form-select"><option>liability.installment.mortgage</option></select>`, true) +
+          formRow('名稱', `<input class="form-input" value="臺銀自住房貸" />`, true) +
+          formRow('機構', `<input class="form-input" value="臺灣銀行" />`) +
+          formRow('分類層', `<span class="form-tag gold">遺產</span>`)
+        )}
+        ${formSection('條款', '房貸專屬',
+          formRow('原始本金', `<input class="form-input" value="14,000,000" style="text-align: right;" />`) +
+          formRow('目前餘額', `<input class="form-input" value="12,000,000" style="text-align: right;" />`, true) +
+          formRow('利率類型', `<select class="form-input form-select short"><option>機動</option><option>固定</option></select>`) +
+          formRow('利率', `<input class="form-input tiny" value="2.15" /><span class="form-tag">%</span>`) +
+          formRow('利率指標', `<input class="form-input" value="台銀一年定儲+加碼" />`) +
+          formRow('期間 (月)', `<input class="form-input tiny" value="360" /><span class="form-hint">30 年</span>`) +
+          formRow('起貸日', `<input class="form-input short" value="2019-07-01" />`) +
+          formRow('到期日', `<input class="form-input short" value="2049-07-01" />`)
+        )}
+        ${formSection('攤還明細', '計算結果',
+          formRow('每月還款', `<input class="form-input short" value="45,000" />`) +
+          formRow('下次到期', `<input class="form-input short" value="2026-05-05" />`) +
+          formRow('年初至今本金', `<span class="form-readonly">+180,000（計算結果）</span>`) +
+          formRow('年初至今利息', `<span class="form-readonly">−85,000（計算結果）</span>`) +
+          formRow('履約保證', `<input class="form-input short" value="0" />`) +
+          formRow('PMI 保險', `<select class="form-input form-select tiny"><option>否</option></select>`) +
+          formRow('提前還款違約金', `<select class="form-input form-select tiny"><option>否</option></select>`)
+        )}
+        ${formSection('所有權 · 2 位關係人', '共同借款人',
+          `<div class="form-bene-row"><span class="own-pip joint">本</span><div class="form-bene-name">Ian Hsieh<div class="form-bene-meta">par_ian · 本人</div></div><span class="form-bene-share">50%</span></div>
+           <div class="form-bene-row"><span class="own-pip joint">配</span><div class="form-bene-name">配偶<div class="form-bene-meta">par_spouse · 配偶</div></div><span class="form-bene-share">50%</span></div>`
+        )}
+        ${formSection('擔保品', '抵押標的',
+          `<div class="form-link"><div><div>桃園中路住家</div><div class="form-link-meta">acc_home_taoyuan · 18,500,000 TWD</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('編輯者 Ian H. · 5 天前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   5. GOALS
+  // ──────────────────────────────────────────────
+  const GOAL_DATA = [
+    { id: 'gol_edu_2035', name: '子女大學教育基金', pillar: 'family', target: 3257790, current: 1140227, progress: 0.35, year: 2035, status: 'onTrack', selected: true },
+    { id: 'gol_fire',     name: '財務自由 FIRE',     pillar: 'retirement', target: 48595415, current: 13500000, progress: 0.28, year: 2045, status: 'behind' },
+  ];
+  VIEWS.goals = () => ({
+    breadcrumb: '理財目標',
+    content: pageHead('理財目標', '管理',
+      metaItem('2 筆紀錄') + metaDot + metaItem('1 進度正常 · 1 進度落後') + metaDot + metaItem('合計目標 · 51.85M TWD'),
+      stdActions + newButton('新增目標')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">2</span></button>
+        <button class="chip">家庭 <span class="chip-count">1</span></button>
+        <button class="chip">退休 <span class="chip-count">1</span></button>
+        <button class="chip">遺產 <span class="chip-count">0</span></button>
+        <span class="filter-sep"></span>
+        <button class="chip">進度正常 <span class="chip-count">1</span></button>
+        <button class="chip">進度落後 <span class="chip-count">1</span></button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>名稱</th><th>分類</th>
+          <th class="num">目標</th><th class="num">目前</th><th>進度</th><th>目標年度</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${GOAL_DATA.map(g => `
+          <tr class="${g.selected ? 'selected' : ''}">
+            <td><span class="cb${g.selected ? ' checked' : ''}"></span></td>
+            <td class="id">${g.id}</td>
+            <td class="name">${g.name}</td>
+            <td><span class="form-tag gold">${g.pillar}</span></td>
+            <td class="num">${fmt(g.target)}</td>
+            <td class="num">${fmt(g.current)}</td>
+            <td>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="flex: 1; height: 4px; background: var(--bg3); position: relative; min-width: 80px;">
+                  <div style="height: 100%; width: ${g.progress * 100}%; background: ${g.status === 'onTrack' ? 'var(--goldL)' : 'var(--rust)'};"></div>
+                </div>
+                <span class="mono" style="font-size: 11px; min-width: 38px; text-align: right;">${(g.progress*100).toFixed(0)}%</span>
+              </div>
+            </td>
+            <td class="mono">${g.year}<span style="color: var(--text3); margin-left: 4px;">T−${g.year - 2026}y</span></td>
+            <td><span class="status-pill status-${g.status}">${g.status === 'onTrack' ? '進度正常' : '進度落後'}</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 2 筆 · 顯示 2 筆', 2)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag gold">家庭</span><span class="status-pill status-onTrack">進度正常</span>`,
+      '子女大學教育基金', 'gol_edu_2035', `<span>建立於 2024-02-10</span>`
+    ) + tabs(['識別資料', '目標金額', '提撥計畫', '資金來源', '預估走勢', '稽核紀錄']) + `
+      <div class="detail-body">
+        ${formSection('識別資料',
+          '必填欄位',
+          formRow('編號', `<input class="form-input" value="gol_edu_2035" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('名稱', `<input class="form-input" value="子女大學教育基金" />`, true) +
+          formRow('分類層', `<select class="form-input form-select"><option>家庭</option><option>退休</option><option>遺產</option></select>`) +
+          formRow('說明', `<textarea class="form-textarea">兩位子女於 2035 年起入大學，預計四年學費 + 生活費。</textarea>`)
+        )}
+        ${formSection('目標金額試算', '通膨調整',
+          formRow('現值', `<input class="form-input" value="2,000,000" style="text-align: right;" /><span class="form-tag">TWD</span>`) +
+          formRow('通膨率', `<input class="form-input tiny" value="5.0" /><span class="form-tag">% / 年</span>`) +
+          formRow('目標年度', `<input class="form-input tiny" value="2035" />`, true) +
+          formRow('未來值', `<span class="form-readonly">3,257,790（計算結果）</span>`)
+        )}
+        ${formSection('提撥計畫', '每月提撥',
+          formRow('每月', `<input class="form-input short" value="8,000" /><span class="form-tag">TWD</span>`) +
+          formRow('每年', `<span class="form-readonly">96,000（計算結果）</span>`) +
+          formRow('至 2035 年合計', `<span class="form-readonly">9 年累積 864,000（計算結果）</span>`)
+        )}
+        ${formSection('資金來源', '2 個項目',
+          `<div class="form-link"><div><div>台積電持倉</div><div class="form-link-meta">hld_2330tw · 800,000 TWD</div></div><span class="form-link-arrow">→</span></div>
+           <div class="form-link"><div><div>富邦人壽 · 增額終身壽險</div><div class="form-link-meta">pol_fubon_endow01 · 現金價值 520,000</div></div><span class="form-link-arrow">→</span></div>
+           <button class="btn">${svgIcon('plus', 11, 2)} 連結資金來源</button>`
+        )}
+        ${formSection('預估走勢', '計算結果',
+          formRow('目前累積', `<span class="form-readonly">1,140,227 TWD · 35%</span>`) +
+          formRow('時間進度', `<span class="form-readonly">11%（9 年中已過 1 年）</span>`) +
+          formRow('判定', `<span class="form-tag" style="color: var(--goldL); border-color: var(--goldL);">進度正常</span><span class="form-hint">累積進度 > 時間進度</span>`)
+        )}
+      </div>` + detailFoot('編輯者 Ian H. · 1 個月前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   6. INSURANCE
+  // ──────────────────────────────────────────────
+  const POL_DATA = [
+    { id: 'pol_fubon_endow01', name: '富邦人壽 · 吉利增額終身壽險', type: 'endowment', provider: '富邦人壽', cashValue: 520000, deathBenefit: 3000000, premium: 60000, status: 'in_force', selected: true },
+  ];
+  VIEWS.insurance = () => ({
+    breadcrumb: '保險',
+    content: pageHead('保險', '管理',
+      metaItem('1 筆紀錄') + metaDot + metaItem('1 增額終身') + metaDot + metaItem('身故保險金合計 · 3,000,000 TWD'),
+      stdActions + newButton('新增保單')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">1</span></button>
+        <button class="chip">增額終身 <span class="chip-count">1</span></button>
+        <button class="chip">定期 <span class="chip-count">0</span></button>
+        <button class="chip">終身 <span class="chip-count">0</span></button>
+        <button class="chip">健康 <span class="chip-count">0</span></button>
+        <button class="chip">財產 <span class="chip-count">0</span></button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>名稱</th><th>類型</th><th>保險公司</th>
+          <th class="num">現金價值</th><th class="num">身故保險金</th><th class="num">年繳保費</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${POL_DATA.map(p => `
+          <tr class="${p.selected ? 'selected' : ''}">
+            <td><span class="cb${p.selected ? ' checked' : ''}"></span></td>
+            <td class="id">${p.id}</td>
+            <td class="name">${p.name}</td>
+            <td><span class="class-badge endowment">${p.type}</span></td>
+            <td class="mono">${p.provider}</td>
+            <td class="num">${fmt(p.cashValue)}</td>
+            <td class="num">${fmt(p.deathBenefit)}</td>
+            <td class="num">${fmt(p.premium)}</td>
+            <td><span class="status-pill status-in_force">有效中</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 1 筆 · 顯示 1 筆', 1)}</div>`,
+    detail: detailHead(
+      `<span class="class-badge endowment">endowment</span><span class="status-pill status-in_force">有效中</span>`,
+      '富邦人壽 · 吉利增額終身壽險', 'pol_fubon_endow01', `<span>發單 2018-10-01</span>`
+    ) + tabs(['識別資料', '關係人', '保單價值', '保費', '受益人', '保單借款', '稽核紀錄']) + `
+      <div class="detail-body">
+        ${formSection('保單識別資料', '必填',
+          formRow('編號', `<input class="form-input" value="pol_fubon_endow01" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('保險公司', `<input class="form-input" value="富邦人壽" />`, true) +
+          formRow('保單名稱', `<input class="form-input" value="吉利增額終身壽險" />`, true) +
+          formRow('保單號碼', `<input class="form-input" value="FB-XXXXXXXXX" type="password" /><span class="det-iconbtn">${svgIcon('lock', 11)}</span>`) +
+          formRow('類型', `<select class="form-input form-select"><option>增額終身</option><option>終身</option><option>定期</option><option>健康</option></select>`, true) +
+          formRow('發單日', `<input class="form-input short" value="2018-10-01" />`) +
+          formRow('到期日', `<input class="form-input short" value="2045-10-01" />`)
+        )}
+        ${formSection('關係人',
+          '要保人 / 被保人',
+          `<div class="form-bene-row"><span class="own-pip">本</span><div class="form-bene-name">Ian Hsieh — owner & insured<div class="form-bene-meta">par_ian · 本人</div></div></div>`
+        )}
+        ${formSection('保單價值',
+          '上次更新 2026-04-01',
+          formRow('現金價值', `<input class="form-input" value="520,000" style="text-align: right;" />`) +
+          formRow('累積分紅', `<input class="form-input" value="15,000" style="text-align: right;" />`) +
+          formRow('累計已繳保費', `<input class="form-input" value="480,000" style="text-align: right;" />`) +
+          formRow('身故保險金', `<input class="form-input" value="3,000,000" style="text-align: right;" />`, true)
+        )}
+        ${formSection('保費排程', '',
+          formRow('年繳保費', `<input class="form-input short" value="60,000" />`) +
+          formRow('已繳年期', `<span class="form-readonly">8 年</span>`) +
+          formRow('剩餘年期', `<input class="form-input tiny" value="8" /><span class="form-hint">至 2034</span>`) +
+          formRow('至期滿合計', `<span class="form-readonly">480,000（計算結果）</span>`)
+        )}
+        ${formSection('受益人', '身故保險金分配',
+          `<div class="form-bene-row"><span class="own-pip joint">配</span><div class="form-bene-name">配偶<div class="form-bene-meta">par_spouse · 配偶</div></div><span class="form-bene-share">50%</span></div>
+           <div class="form-bene-row"><span class="own-pip">子</span><div class="form-bene-name">長子<div class="form-bene-meta">par_child01 · 子女（生於 2020）</div></div><span class="form-bene-share">25%</span></div>
+           <div class="form-bene-row"><span class="own-pip">女</span><div class="form-bene-name">長女<div class="form-bene-meta">par_child02 · 子女（生於 2022）</div></div><span class="form-bene-share">25%</span></div>`
+        )}
+        ${formSection('保單借款', '目前有借款',
+          formRow('有借款', `<select class="form-input form-select tiny"><option>是</option><option>否</option></select>`) +
+          formRow('餘額', `<input class="form-input" value="100,000" style="text-align: right;" />`) +
+          formRow('利率', `<input class="form-input tiny" value="4.00" /><span class="form-tag">%</span>`) +
+          formRow('淨現金價值', `<span class="form-readonly">420,000（計算結果）</span>`)
+        )}
+      </div>` + detailFoot('編輯者 Ian H. · 22 天前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   7. JOURNAL
+  // ──────────────────────────────────────────────
+  const JOURNAL_DATA = [
+    { id: 'txn_01HZK_dividend', date: '2026-04-20', desc: '台積電現金股利入帳', src: '元大證券對帳單', dr: '12,000', cr: '12,000', balanced: true, lines: 2, status: 'posted', selected: true },
+    { id: 'txn_01HZL_mortgage', date: '2026-04-05', desc: '每月房貸扣款',         src: '銀行自動扣款',       dr: '45,000', cr: '45,000', balanced: true, lines: 3, status: 'posted' },
+    { id: 'txn_01HZM_grocery',  date: '2026-04-03', desc: 'Costco 採購',            src: '信用卡',             dr: '8,500',  cr: '8,500',  balanced: true, lines: 2, status: 'posted' },
+    { id: 'txn_01HZN_salary',   date: '2026-04-01', desc: '4 月薪資入帳',           src: '人事系統',           dr: '120,000',cr: '120,000',balanced: true, lines: 2, status: 'posted' },
+    { id: 'txn_01HZO_review',   date: '2026-04-23', desc: '車輛估值更新',           src: '管理員',             dr: '50,000', cr: '50,000', balanced: false, lines: 2, status: 'draft' },
+  ];
+  VIEWS.journal = () => ({
+    breadcrumb: '分錄',
+    content: pageHead('分錄', '交易',
+      metaItem('142 筆分錄') + metaDot + metaItem('141 已過帳 · 1 草稿') + metaDot + metaItem('全部平衡 ✓'),
+      stdActions + `<button class="btn">${svgIcon('upload', 12)} 匯入 CSV</button>` + newButton('新增分錄')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">142</span></button>
+        <button class="chip">已過帳 <span class="chip-count">141</span></button>
+        <button class="chip">草稿 <span class="chip-count">1</span></button>
+        <button class="chip">已沖銷 <span class="chip-count">0</span></button>
+        <span class="filter-sep"></span>
+        <span class="filter-tag">日期：2026-04 <span class="filter-tag-x">×</span></span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>分錄編號</th><th>日期 <span class="sort-mark">↓</span></th>
+          <th>摘要</th><th>來源</th><th>筆數</th><th class="num">借</th><th class="num">貸</th><th>平衡</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${JOURNAL_DATA.map(j => `
+          <tr class="${j.selected ? 'selected' : ''}">
+            <td><span class="cb${j.selected ? ' checked' : ''}"></span></td>
+            <td class="id">${j.id}</td>
+            <td class="mono">${j.date}</td>
+            <td class="name" style="font-style: italic;">${j.desc}</td>
+            <td class="mono" style="color: var(--text3);">${j.src}</td>
+            <td class="mono" style="color: var(--text2);">${j.lines}</td>
+            <td class="num" style="color: var(--goldL);">${j.dr}</td>
+            <td class="num" style="color: var(--goldD);">${j.cr}</td>
+            <td>${j.balanced ? `<span class="status-pill status-valid">已平衡</span>` : `<span class="status-pill status-warn">未平衡</span>`}</td>
+            <td><span class="status-pill status-${j.status === 'posted' ? 'posted' : 'draft'}">${j.status === 'posted' ? '已過帳' : '草稿'}</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 142 筆 · 顯示 5 筆', 142)}</div>`,
+    detail: detailHead(
+      `<span class="class-badge bank">雙式記帳</span><span class="status-pill status-posted">已過帳</span><span class="status-pill status-valid">已平衡 ✓</span>`,
+      '台積電現金股利入帳', 'txn_01HZK_dividend', `<span>過帳於 2026-04-20</span>`
+    ) + tabs(['分錄', '過帳明細', '來源', '關聯', '稽核紀錄']) + `
+      <div class="detail-body">
+        ${formSection('分錄資訊', '主檔',
+          formRow('編號', `<input class="form-input" value="txn_01HZK_dividend" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('日期', `<input class="form-input short" value="2026-04-20" />`, true) +
+          formRow('說明', `<input class="form-input" value="台積電現金股利入帳" />`, true) +
+          formRow('來源', `<input class="form-input" value="元大證券對帳單 2026/04" />`) +
+          formRow('參考編號', `<input class="form-input" value="2330-DIV-202604" />`) +
+          formRow('標籤', `<div class="form-tag-list"><span class="form-tag">#dividend</span><span class="form-tag">#2330</span><span class="form-tag add">+ 新增</span></div>`)
+        )}
+        ${formSection('過帳明細', '2 筆 · 借 12,000 = 貸 12,000', `
+          <table class="posting-table">
+            <tr>
+              <td class="posting-side-cell"><span class="posting-badge dr">DR</span></td>
+              <td><span class="posting-acct">acc_cathay_twd</span><span class="posting-name">國泰世華活存</span></td>
+              <td class="posting-amt">12,000 TWD</td>
+            </tr>
+            <tr>
+              <td class="posting-side-cell"><span class="posting-badge cr">CR</span></td>
+              <td><span class="posting-acct">income.dividend</span><span class="posting-name">股利收入</span></td>
+              <td class="posting-amt">12,000 TWD</td>
+            </tr>
+          </table>
+          <div style="margin-top: 8px;"><button class="btn">${svgIcon('plus', 11, 2)} 新增過帳分錄</button></div>
+          <div class="form-hint">平衡 · 借 12,000 = 貸 12,000 ✓</div>`
+        )}
+        ${formSection('關聯項目', '衍生關係',
+          `<div class="form-link"><div><div>2330.TW · 台積電</div><div class="form-link-meta">hld_2330tw · 透過 #dividend 標籤連結</div></div><span class="form-link-arrow">→</span></div>
+           <div class="form-link"><div><div>國泰世華活存</div><div class="form-link-meta">acc_cathay_twd · 目標帳戶</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('系統過帳 · 3 天前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   8. FX RATES
+  // ──────────────────────────────────────────────
+  const FX_DATA = [
+    { id: 'fx_USD_TWD', from: 'USD', to: 'TWD', rate: 32.45, asOf: '2026-04-23 09:00 UTC+8', source: 'ExchangeRate-API', refs: 1, selected: true },
+    { id: 'fx_HKD_TWD', from: 'HKD', to: 'TWD', rate: 4.16,  asOf: '2026-04-23 09:00 UTC+8', source: 'ExchangeRate-API', refs: 0 },
+    { id: 'fx_JPY_TWD', from: 'JPY', to: 'TWD', rate: 0.215, asOf: '2026-04-23 09:00 UTC+8', source: 'ExchangeRate-API', refs: 0 },
+  ];
+  VIEWS.fxrates = () => ({
+    breadcrumb: '匯率',
+    content: pageHead('匯率', '交易',
+      metaItem('3 個貨幣對') + metaDot + metaItem('基礎貨幣 · TWD') + metaDot + metaItem('30 分鐘前已同步') + metaPill('自動同步 ✓'),
+      stdActions + `<button class="btn">${svgIcon('refresh', 12)} 立即同步</button>` + newButton('新增貨幣對')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">3</span></button>
+        <button class="chip">使用中 <span class="chip-count">1</span></button>
+        <button class="chip">過期 <span class="chip-count">0</span></button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>從</th><th>到</th>
+          <th class="num">匯率</th><th>截止日</th><th>來源</th><th>引用</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${FX_DATA.map(f => `
+          <tr class="${f.selected ? 'selected' : ''}">
+            <td><span class="cb${f.selected ? ' checked' : ''}"></span></td>
+            <td class="id">${f.id}</td>
+            <td class="mono" style="color: var(--gold);">${f.from}</td>
+            <td class="mono" style="color: var(--gold);">${f.to}</td>
+            <td class="num">${f.rate}</td>
+            <td class="mono">${f.asOf}</td>
+            <td class="mono" style="color: var(--text3);">${f.source}</td>
+            <td class="mono" style="color: ${f.refs > 0 ? 'var(--gold)' : 'var(--text3)'};">${f.refs} 引用</td>
+            <td><span class="status-pill status-valid">最新</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 3 筆 · 顯示 3 筆', 3)}</div>`,
+    detail: detailHead(
+      `<span class="class-badge bank">貨幣對</span><span class="status-pill status-valid">最新</span>`,
+      'USD → TWD', 'fx_USD_TWD', `<span>追蹤起始 2024-01-01</span>`
+    ) + tabs(['識別資料', '匯率', '來源', '歷史', '使用情況']) + `
+      <div class="detail-body">
+        ${formSection('識別資料', '貨幣對',
+          formRow('編號', `<input class="form-input" value="fx_USD_TWD" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('來源幣別', `<select class="form-input form-select short"><option>USD</option><option>HKD</option><option>EUR</option></select>`, true) +
+          formRow('目標幣別', `<select class="form-input form-select short"><option>TWD</option></select>`, true)
+        )}
+        ${formSection('目前匯率', '自動同步',
+          formRow('利率', `<input class="form-input short" value="32.45" /><span class="form-tag">TWD per USD</span>`) +
+          formRow('反向匯率', `<span class="form-readonly">0.0308 USD / TWD</span>`) +
+          formRow('截止時間', `<input class="form-input" value="2026-04-23 09:00 UTC+8" />`) +
+          formRow('來源', `<select class="form-input form-select"><option>ExchangeRate-API</option><option>手動</option></select>`)
+        )}
+        ${formSection('同步設定', '',
+          formRow('自動同步', `<select class="form-input form-select tiny"><option>是</option></select>`) +
+          formRow('間隔', `<select class="form-input form-select short"><option>30 分鐘</option><option>每小時</option><option>每日</option></select>`) +
+          formRow('下次同步', `<span class="form-readonly">12 分鐘後</span>`)
+        )}
+        ${formSection('使用情況 · 1 個引用',
+          '',
+          `<div class="form-link"><div><div>富邦外幣帳戶</div><div class="form-link-meta">acc_fubon_usd · USD 5,000 → 162,250 TWD</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('系統同步 · 30 分鐘前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   9. RECURRING
+  // ──────────────────────────────────────────────
+  VIEWS.recurring = () => ({
+    breadcrumb: '週期項目',
+    content: pageHead('週期項目', '交易',
+      metaItem('1 筆紀錄') + metaDot + metaItem('1 啟用中 · 0 暫停') + metaDot + metaItem('下次執行 · 2026-05-01'),
+      stdActions + newButton('新增週期項目')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">1</span></button>
+        <button class="chip">啟用中 <span class="chip-count">1</span></button>
+        <button class="chip">暫停 <span class="chip-count">0</span></button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>名稱</th><th>頻率</th>
+          <th class="num">金額</th><th>下次執行</th><th>執行次數</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr class="selected">
+            <td><span class="cb checked"></span></td>
+            <td class="id">rec_worldgym</td>
+            <td class="name">World Gym 兩年約</td>
+            <td class="mono">monthly</td>
+            <td class="num">−1,288</td>
+            <td class="mono">2026-05-01</td>
+            <td class="mono">14 / 24</td>
+            <td><span class="status-pill status-active">啟用中</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>
+        </tbody>
+      </table>${tableFoot('共 1 筆 · 顯示 1 筆', 1)}</div>`,
+    detail: detailHead(
+      `<span class="class-badge subscription">subscription</span><span class="status-pill status-active">啟用中</span>`,
+      'World Gym 兩年約', 'rec_worldgym', `<span>起始 2024-11-01</span>`
+    ) + tabs(['識別資料', '排程', '過帳模板', '歷史']) + `
+      <div class="detail-body">
+        ${formSection('識別資料', '',
+          formRow('編號', `<input class="form-input" value="rec_worldgym" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('名稱', `<input class="form-input" value="World Gym 兩年約" />`, true) +
+          formRow('廠商', `<input class="form-input" value="World Gym Taiwan" />`) +
+          formRow('類別', `<select class="form-input form-select"><option>訂閱.健身</option></select>`)
+        )}
+        ${formSection('排程', '',
+          formRow('頻率', `<select class="form-input form-select short"><option>每月</option></select>`) +
+          formRow('金額', `<input class="form-input short" value="1,288" /><span class="form-tag">TWD</span>`) +
+          formRow('起始日', `<input class="form-input short" value="2024-11-01" />`) +
+          formRow('結束日', `<input class="form-input short" value="2026-10-31" />`) +
+          formRow('總次數', `<input class="form-input tiny" value="24" /><span class="form-hint">已執行 14 · 剩餘 10</span>`) +
+          formRow('下次執行', `<input class="form-input short" value="2026-05-01" />`) +
+          formRow('自動續約', `<select class="form-input form-select tiny"><option>否</option></select>`)
+        )}
+        ${formSection('過帳模板', '每次執行產生',
+          `<table class="posting-table">
+            <tr><td class="posting-side-cell"><span class="posting-badge dr">DR</span></td><td><span class="posting-acct">expense.subscription</span><span class="posting-name">訂閱費用</span></td><td class="posting-amt">1,288 TWD</td></tr>
+            <tr><td class="posting-side-cell"><span class="posting-badge cr">CR</span></td><td><span class="posting-acct">acc_cathay_twd</span><span class="posting-name">國泰世華活存</span></td><td class="posting-amt">1,288 TWD</td></tr>
+          </table>`
+        )}
+      </div>` + detailFoot('編輯者 Ian H. · 4 個月前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   10. RATIOS (READONLY · derived)
+  // ──────────────────────────────────────────────
+  const RATIO_DATA = [
+    { id: 'ratio_liquidity',     label: '流動性比率',    value: '1.50%',  target: '> 5.00%',   verdict: 'warn',  formula: 'liquid_assets / total_assets' },
+    { id: 'ratio_debt_asset',    label: '負債對資產',      value: '48.07%', target: '< 50.00%',  verdict: 'valid', formula: 'total_liabilities / total_assets' },
+    { id: 'ratio_solvency',      label: '償債能力',           value: '51.93%', target: '> 50.00%',  verdict: 'valid', formula: 'net_worth / total_assets' },
+    { id: 'ratio_emergency',     label: '緊急預備金',     value: '2.3 月', target: '6 月',      verdict: 'warn',  formula: 'liquid_assets / monthly_expenses' },
+    { id: 'ratio_credit_util',   label: '信用使用率', value: '3.00%',  target: '< 30.00%',  verdict: 'valid', formula: 'cc_balance / cc_limit' },
+    { id: 'ratio_savings',       label: '儲蓄率',       value: '28.00%', target: '> 20.00%',  verdict: 'valid', formula: '(income - expenses) / income' },
+    { id: 'ratio_dti',           label: '負債對所得',     value: '34.50%', target: '< 36.00%',  verdict: 'valid', formula: 'monthly_debt_payments / monthly_income' },
+  ];
+  VIEWS.ratios = () => ({
+    breadcrumb: '財務比率',
+    content: pageHead('財務比率', '計算',
+      metaItem('7 個比率') + metaDot + metaItem('5 通過 · 2 警示') + metaDot + metaItem('上次計算 2026-04-23 09:24') + metaPill('唯讀 · 衍生'),
+      `<button class="btn">${svgIcon('refresh', 12)} 重新計算</button>` + `<button class="btn btn-icon">${svgIcon('download', 12)}</button>`
+    ) + `
+      <div class="readonly-banner">
+        <span style="color: var(--gold);">${svgIcon('lock', 14)}</span>
+        <div class="readonly-banner-text"><strong>唯讀 · 衍生資料。</strong>此處數值是由底層紀錄（帳戶、負債、分錄）計算而成。如需修改，請編輯來源紀錄後重新計算。</div>
+        <button class="readonly-banner-action">設定閾值</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>ID</th><th>名稱</th><th class="num">數值</th><th>目標</th><th>公式</th><th>判定</th><th>來源</th>
+        </tr></thead>
+        <tbody>${RATIO_DATA.map((r, i) => `
+          <tr class="${i === 0 ? 'selected' : ''}">
+            <td class="id">${r.id}</td>
+            <td class="name" style="font-style: italic;">${r.label}</td>
+            <td class="num" style="font-size: 14px; color: var(--text);">${r.value}</td>
+            <td class="mono">${r.target}</td>
+            <td class="mono" style="color: var(--text3); font-size: 10px;">${r.formula}</td>
+            <td><span class="status-pill status-${r.verdict}">${r.verdict === 'valid' ? '通過' : '觀察'}</span></td>
+            <td class="mono" style="color: var(--gold);">${Math.floor(Math.random()*8)+2} 個項目</td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 7 筆 · 顯示 7 筆', 7)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag gold">衍生</span><span class="status-pill status-warn">觀察</span>`,
+      'Liquidity Ratio', 'ratio_liquidity', `<span>計算於 2026-04-23 09:24</span>`,
+      false
+    ) + tabs(['定義', '計算過程', '來源資料', '歷史']) + `
+      <div class="detail-body">
+        <div class="readonly-banner">
+          <span style="color: var(--gold);">${svgIcon('lock', 14)}</span>
+          <div class="readonly-banner-text"><strong>計算結果。</strong>請編輯底層紀錄以變更。</div>
+        </div>
+        ${formSection('定義', '',
+          formRow('編號', `<span class="form-readonly">ratio_liquidity</span>`) +
+          formRow('名稱', `<span class="form-readonly">流動性比率</span>`) +
+          formRow('公式', `<code style="font-family: var(--mono); font-size: 11px; color: var(--gold);">liquid_assets / total_assets</code>`) +
+          formRow('目標', `<span class="form-readonly">> 5.00%</span>`) +
+          formRow('目前值', `<span style="font-family: var(--serif); font-size: 22px; color: var(--rust);">1.50%</span>`)
+        )}
+        ${formSection('計算過程', '即時計算',
+          `<table class="mini-table">
+            <tr><td>流動資產</td><td class="num">512,250</td></tr>
+            <tr><td>÷ 總資產</td><td class="num">25,000,000</td></tr>
+            <tr><td style="color: var(--gold);">= 比率</td><td class="num" style="color: var(--gold);">0.0150 (1.50%)</td></tr>
+          </table>`
+        )}
+        ${formSection('來源項目', '3 個輸入',
+          `<div class="form-link"><div><div>國泰世華活存</div><div class="form-link-meta">acc_cathay_twd · 150,000 TWD</div></div><span class="form-link-arrow">→</span></div>
+           <div class="form-link"><div><div>富邦外幣帳戶</div><div class="form-link-meta">acc_fubon_usd · 162,250 TWD</div></div><span class="form-link-arrow">→</span></div>
+           <div class="form-link"><div><div>家務共用金 (50%)</div><div class="form-link-meta">acc_joint_household · 100,000 TWD</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+        ${formSection('觸發之健康警示', '',
+          `<div class="form-link"><div><div>EMERGENCY_FUND_LOW</div><div class="form-link-meta">緊急預備金覆蓋 2.3 個月，低於 6 個月目標</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('每 15 分鐘自動重算 · 上次 @ 09:24', true)
+  });
+
+  // ──────────────────────────────────────────────
+  //   11. ALLOCATION (READONLY)
+  // ──────────────────────────────────────────────
+  const ALLOC_DATA = [
+    { key: 'equity',      label: '股票',      actual: 0.7213, target: 0.60, tol: 0.10, drift: 0.1213, status: 'warn'  },
+    { key: 'real_estate', label: '不動產',    actual: 0.2517, target: 0.20, tol: 0.05, drift: 0.0517, status: 'warn'  },
+    { key: 'crypto',      label: '加密貨幣',  actual: 0.0166, target: 0.05, tol: 0.02, drift: -0.0334, status: 'warn' },
+    { key: 'cash',        label: '現金',      actual: 0.0104, target: 0.15, tol: 0.05, drift: -0.1396, status: 'warn' },
+  ];
+  VIEWS.allocation = () => ({
+    breadcrumb: '資產配置',
+    content: pageHead('資產配置', '計算',
+      metaItem('4 個桶位') + metaDot + metaItem('策略 · 穩健增長型') + metaDot + metaItem('再平衡 · 每季') + metaPill('偏離區間', 'warn'),
+      `<button class="btn">${svgIcon('refresh', 12)} 重新計算</button>` + `<button class="btn btn-icon">${svgIcon('settings', 12)}</button>`
+    ) + `
+      <div class="readonly-banner">
+        <span style="color: var(--gold);">${svgIcon('lock', 14)}</span>
+        <div class="readonly-banner-text"><strong>唯讀 · 由帳戶 + 持倉計算。</strong>請於策略設定調整目標。</div>
+        <button class="readonly-banner-action">編輯策略</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>桶位</th><th class="num">實際</th><th class="num">目標</th><th class="num">容忍區間</th>
+          <th class="num">偏移</th><th>區間</th><th>狀態</th>
+        </tr></thead>
+        <tbody>${ALLOC_DATA.map((a, i) => {
+          const lo = a.target - a.tol, hi = a.target + a.tol;
+          const driftPos = Math.abs(a.drift) > a.tol;
+          return `<tr class="${i === 0 ? 'selected' : ''}">
+            <td class="name">${a.label}<div class="form-link-meta">${a.key}</div></td>
+            <td class="num" style="font-size: 14px;">${(a.actual*100).toFixed(2)}%</td>
+            <td class="num">${(a.target*100).toFixed(0)}%</td>
+            <td class="mono">±${(a.tol*100).toFixed(0)}%</td>
+            <td class="num" style="color: ${a.drift > 0 ? 'var(--goldL)' : 'var(--rust)'};">${a.drift > 0 ? '+' : ''}${(a.drift*100).toFixed(2)}%</td>
+            <td class="mono" style="color: var(--text3); font-size: 10px;">${(lo*100).toFixed(0)}% – ${(hi*100).toFixed(0)}%</td>
+            <td><span class="status-pill status-${driftPos ? 'warn' : 'valid'}">${driftPos ? '偏離區間' : '區間內'}</span></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>${tableFoot('共 4 筆 · 顯示 4 筆', 4)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag gold">衍生</span><span class="status-pill status-warn">偏離區間</span>`,
+      '股票 · Equity', 'alloc_equity', `<span>計算於 09:24</span>`,
+      false
+    ) + tabs(['桶位', '組成項目', '偏移', '再平衡建議']) + `
+      <div class="detail-body">
+        <div class="readonly-banner">
+          <span style="color: var(--gold);">${svgIcon('lock', 14)}</span>
+          <div class="readonly-banner-text"><strong>計算結果之桶位。</strong>請調整組成項目或策略。</div>
+        </div>
+        ${formSection('桶位定義', '',
+          formRow('Key', `<span class="form-readonly">股票</span>`) +
+          formRow('名稱', `<span class="form-readonly">股票</span>`) +
+          formRow('目標', `<span class="form-readonly">60.00%</span>`) +
+          formRow('容忍區間', `<span class="form-readonly">±10.00%</span>`) +
+          formRow('區間', `<span class="form-readonly">50% – 70%</span>`)
+        )}
+        ${formSection('現況', '',
+          formRow('實際', `<span style="font-family: var(--serif); font-size: 22px; color: var(--gold);">72.13%</span>`) +
+          formRow('偏移', `<span style="color: var(--goldL); font-family: var(--mono); font-size: 14px;">+12.13%</span>`) +
+          formRow('判定', `<span class="form-tag" style="color: var(--rust); border-color: var(--rust);">偏離區間</span><span class="form-hint">超出上限 2.13%</span>`)
+        )}
+        ${formSection('組成項目 · 2 筆持倉',
+          '合計市值 1,854,625 TWD',
+          `<div class="form-link"><div><div>2330.TW · 台積電</div><div class="form-link-meta">hld_2330tw · 800,000 TWD（佔桶位 43.1%）</div></div><span class="form-link-arrow">→</span></div>
+           <div class="form-link"><div><div>BTC · Bitcoin</div><div class="form-link-meta">hld_btc · 1,054,625 TWD（佔桶位 56.9%）</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+        ${formSection('再平衡建議', '',
+          formRow('目標值', `<span class="form-readonly">1,500,000 TWD（總額之 60%）</span>`) +
+          formRow('目前值', `<span class="form-readonly">1,854,625 TWD</span>`) +
+          formRow('建議動作', `<span style="color: var(--rust); font-family: var(--mono);">SELL ~225,000 TWD</span>`)
+        )}
+      </div>` + detailFoot('自動重算 · 上次 @ 09:24', true)
+  });
+
+  // ──────────────────────────────────────────────
+  //   12. STRESS TESTS (READONLY)
+  // ──────────────────────────────────────────────
+  const STRESS_DATA = [
+    { id: 'stress_equity_crash', name: '股市崩盤', shock: '股票 −30%', impact: 556388, impactPct: 0.0429, after: 12425580, severity: 'medium' },
+    { id: 'stress_unemployment', name: '失業 6 個月',   shock: '所得 −100% × 6 月', impact: 105392, impactPct: 0.0081, after: 12876576, severity: 'high'   },
+  ];
+  VIEWS.stress = () => ({
+    breadcrumb: '壓力測試',
+    content: pageHead('壓力測試', '計算',
+      metaItem('2 個情境') + metaDot + metaItem('1 高 · 1 中 嚴重程度') + metaDot + metaItem('基準淨值 · 12,981,968'),
+      `<button class="btn">${svgIcon('refresh', 12)} 重新計算</button>` + newButton('新增情境')
+    ) + `
+      <div class="readonly-banner">
+        <span style="color: var(--gold);">${svgIcon('alert', 14)}</span>
+        <div class="readonly-banner-text"><strong>假設情境。</strong>用於客戶報告之風險評估。</div>
+        <button class="readonly-banner-action">編輯情境</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>名稱</th><th>衝擊</th>
+          <th class="num">淨值影響</th><th class="num">% 影響</th><th class="num">情境後淨值</th><th>嚴重度</th><th></th>
+        </tr></thead>
+        <tbody>${STRESS_DATA.map((s, i) => `
+          <tr class="${i === 0 ? 'selected' : ''}">
+            <td><span class="cb${i === 0 ? ' checked' : ''}"></span></td>
+            <td class="id">${s.id}</td>
+            <td class="name">${s.name}</td>
+            <td><span class="form-tag" style="color: var(--rust); border-color: rgba(181,87,46,0.4);">${s.shock}</span></td>
+            <td class="num" style="color: var(--rust);">−${fmt(s.impact)}</td>
+            <td class="num" style="color: var(--rust);">−${(s.impactPct*100).toFixed(2)}%</td>
+            <td class="num">${fmt(s.after)}</td>
+            <td><span class="status-pill status-${s.severity === 'high' ? 'warn' : 'valid'}">${ ({high:'高',medium:'中',low:'低'})[s.severity] || s.severity }</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('edit', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 2 筆 · 顯示 2 筆', 2)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag gold">衍生</span><span class="status-pill status-warn">中</span>`,
+      '股市崩盤', 'stress_equity_crash', `<span>計算於 09:24</span>`
+    ) + tabs(['情境', '參數', '影響', '受影響項目']) + `
+      <div class="detail-body">
+        ${formSection('情境', '可編輯參數',
+          formRow('編號', `<input class="form-input" value="stress_equity_crash" readonly /><span class="form-tag">唯讀</span>`, true) +
+          formRow('名稱', `<input class="form-input" value="股市崩盤" />`, true) +
+          formRow('說明', `<textarea class="form-textarea">股票部位 (含加密貨幣) 一次性下跌 30%，模擬類似 2008 金融危機規模的市場衝擊。</textarea>`)
+        )}
+        ${formSection('衝擊參數', '',
+          formRow('影響範圍', `<select class="form-input form-select"><option>asset.investment</option><option>asset.real_estate</option><option>income.salary</option></select>`) +
+          formRow('衝擊類型', `<select class="form-input form-select short"><option>百分比</option><option>絕對值</option></select>`) +
+          formRow('幅度', `<input class="form-input tiny" value="-30.00" /><span class="form-tag">%</span>`) +
+          formRow('持續時間', `<select class="form-input form-select short"><option>立即</option><option>逐步</option></select>`)
+        )}
+        ${formSection('影響 · 計算結果', '',
+          formRow('基準淨值', `<span class="form-readonly">12,981,968 TWD</span>`) +
+          formRow('淨值影響', `<span style="color: var(--rust); font-family: var(--mono);">−556,388 TWD</span>`) +
+          formRow('% 影響', `<span style="color: var(--rust); font-family: var(--mono);">−4.29%</span>`) +
+          formRow('情境後淨值', `<span class="form-readonly">12,425,580 TWD</span>`) +
+          formRow('嚴重度', `<span class="form-tag" style="color: var(--gold);">中</span>`)
+        )}
+        ${formSection('受影響項目', '2 筆持倉',
+          `<div class="form-link"><div><div>台積電 · −240,000</div><div class="form-link-meta">hld_2330tw · 800,000 → 560,000</div></div><span class="form-link-arrow">→</span></div>
+           <div class="form-link"><div><div>Bitcoin · −316,388</div><div class="form-link-meta">hld_btc · 1,054,625 → 738,237</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('編輯者 Ian H. · 1 個月前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   13. HEALTH FLAGS (READONLY)
+  // ──────────────────────────────────────────────
+  const FLAG_DATA = [
+    { code: 'EMERGENCY_FUND_LOW',     severity: 'warn', detail: '緊急預備金覆蓋 2.3 個月，低於 6 個月目標', source: 'ratio_emergency', triggered: '2026-04-23' },
+    { code: 'ALLOCATION_EQUITY_OVER', severity: 'info', detail: '股票部位超標 +12.13%，建議再平衡',         source: 'alloc_equity',    triggered: '2026-04-23' },
+    { code: 'FIRE_BEHIND_SCHEDULE',   severity: 'warn', detail: 'FIRE 進度 28%，落後時間軸 22pp',            source: 'gol_fire',        triggered: '2026-04-15' },
+  ];
+  VIEWS.flags = () => ({
+    breadcrumb: '健康警示',
+    content: pageHead('健康警示', '計算',
+      metaItem('3 個啟用中') + metaDot + metaItem('2 警示 · 1 提示') + metaDot + metaItem('上次計算 09:24'),
+      `<button class="btn">${svgIcon('refresh', 12)} 重新計算</button>` + `<button class="btn btn-icon">${svgIcon('settings', 12)}</button>`
+    ) + `
+      <div class="readonly-banner">
+        <span style="color: var(--gold);">${svgIcon('lock', 14)}</span>
+        <div class="readonly-banner-text"><strong>系統自動產生之警示。</strong>由財務比率、資產配置、理財目標計算而成。如需停用，請於設定調整規則。</div>
+        <button class="readonly-banner-action">設定規則</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>代碼</th><th>嚴重度</th><th>說明</th><th>來源</th><th>觸發時間</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${FLAG_DATA.map((f, i) => `
+          <tr class="${i === 0 ? 'selected' : ''}">
+            <td class="mono" style="color: var(--gold);">${f.code}</td>
+            <td><span class="status-pill status-${f.severity === 'warn' ? 'warn' : 'stale'}">${ ({warn:'警示',info:'提示'})[f.severity] || f.severity }</span></td>
+            <td style="color: var(--text);">${f.detail}</td>
+            <td class="id">${f.source}</td>
+            <td class="mono">${f.triggered}</td>
+            <td><span class="status-pill status-active">啟用中</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 3 筆 · 顯示 3 筆', 3)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag" style="color: var(--gold); border-color: rgba(201,165,82,0.4);">系統自動產生</span><span class="status-pill status-warn">警示</span>`,
+      'EMERGENCY_FUND_LOW', 'flag_emergency_low', `<span>觸發於 2026-04-23</span>`,
+      false
+    ) + tabs(['警示', '觸發規則', '受影響', '建議行動', '歷史']) + `
+      <div class="detail-body">
+        <div class="readonly-banner">
+          <span style="color: var(--gold);">${svgIcon('alert', 14)}</span>
+          <div class="readonly-banner-text"><strong>系統自動產生。</strong>當觸發條件不再滿足時自動解除。</div>
+        </div>
+        ${formSection('警示', '',
+          formRow('代碼', `<span class="form-readonly">EMERGENCY_FUND_LOW</span>`) +
+          formRow('嚴重度', `<span class="form-tag" style="color: var(--gold);">警示</span>`) +
+          formRow('說明', `<span class="form-readonly">緊急預備金覆蓋 2.3 個月，低於 6 個月目標</span>`) +
+          formRow('觸發時間', `<span class="form-readonly">2026-04-23 09:24</span>`) +
+          formRow('持續時間', `<span class="form-readonly">已 9 天 · 起 2026-04-15</span>`)
+        )}
+        ${formSection('觸發規則', '每 15 分鐘評估',
+          formRow('來源', `<code style="font-family: var(--mono); font-size: 11px; color: var(--gold);">ratio_emergency</code>`) +
+          formRow('條件', `<code style="font-family: var(--mono); font-size: 11px; color: var(--gold);">value < 6.0 months</code>`) +
+          formRow('目前值', `<span class="form-readonly">2.3 個月</span>`)
+        )}
+        ${formSection('受影響', '相關紀錄',
+          `<div class="form-link"><div><div>流動性比率</div><div class="form-link-meta">ratio_emergency · 2.3 個月</div></div><span class="form-link-arrow">→</span></div>
+           <div class="form-link"><div><div>謝氏家庭</div><div class="form-link-meta">par_ian · 本人</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+        ${formSection('建議行動', '系統建議',
+          `<div class="form-link"><div><div>補足緊急預備金 · +170,000 TWD</div><div class="form-link-meta">advisory_01 · 高優先</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('每 15 分鐘自動評估', true)
+  });
+
+  // ──────────────────────────────────────────────
+  //   14. AUDIT LOG
+  // ──────────────────────────────────────────────
+  const AUDIT_DATA = [
+    { time: '2026-04-23 09:24:18', actor: '系統',   action: '重新計算',  summary: '重新計算所有衍生資料', changes: null },
+    { time: '2026-04-23 09:23:02', actor: 'Ian H.',   action: '更新',   summary: 'acc_home_taoyuan · 金額已變更', changes: { old: '15,000,000', new: '18,500,000', field: 'amount' } },
+    { time: '2026-04-22 18:30:45', actor: '系統',   action: '同步',     summary: '從 TWSE 取得 2330.TW 即時報價', changes: { old: '795', new: '800', field: 'price' } },
+    { time: '2026-04-22 14:15:09', actor: 'Ian H.',   action: '建立',   summary: '建立分錄 txn_01HZK_dividend', changes: null },
+    { time: '2026-04-22 10:02:33', actor: '系統',   action: '同步',     summary: '從 ExchangeRate-API 取得 USD→TWD 匯率', changes: { old: '32.42', new: '32.45', field: 'rate' } },
+    { time: '2026-04-21 23:45:12', actor: 'Ian H.',   action: '更新',   summary: 'gol_fire · 每月提撥金額已調整', changes: { old: '30,000', new: '50,000', field: 'monthly' } },
+    { time: '2026-04-21 16:20:08', actor: '配偶',   action: '查閱',     summary: '查閱個人資產負債表（vol. III）', changes: null },
+    { time: '2026-04-20 09:00:00', actor: '系統',   action: '建立',   summary: '產出季度報告 vol. III', changes: null },
+    { time: '2026-04-18 11:34:51', actor: 'Ian H.',   action: '刪除',   summary: '刪除持倉草稿 hld_temp_test', changes: null },
+    { time: '2026-04-15 20:15:30', actor: 'Ian H.',   action: '更新',   summary: 'pol_fubon_endow01 · 保單現金價值已更新', changes: { old: '480,000', new: '520,000', field: 'cashValue' } },
+  ];
+  VIEWS.audit = () => ({
+    breadcrumb: '稽核紀錄',
+    content: pageHead('稽核', '紀錄',
+      metaItem('847 筆事件') + metaDot + metaItem('142 由 Ian H. · 689 由系統 · 16 由配偶') + metaDot + metaItem('保留 · 7 年'),
+      `<button class="btn">${svgIcon('filter', 12)} 篩選</button><button class="btn">${svgIcon('download', 12)} 匯出</button>`
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">847</span></button>
+        <button class="chip">建立 <span class="chip-count">186</span></button>
+        <button class="chip">更新 <span class="chip-count">412</span></button>
+        <button class="chip">刪除 <span class="chip-count">23</span></button>
+        <button class="chip">同步 <span class="chip-count">198</span></button>
+        <button class="chip">重新計算 <span class="chip-count">28</span></button>
+        <span class="filter-sep"></span>
+        <button class="chip">我操作的 <span class="chip-count">142</span></button>
+        <button class="chip">系統操作 <span class="chip-count">689</span></button>
+      </div>
+      <div class="table-wrap" style="background: var(--bg);">
+        ${AUDIT_DATA.map((a, i) => `
+          <div class="audit-row${i === 1 ? ' selected' : ''}" style="${i === 1 ? 'background: rgba(201,165,82,0.07); border-left: 2px solid var(--gold);' : ''}">
+            <div>
+              <div class="audit-time">${a.time}</div>
+              <div class="audit-actor">${a.actor}</div>
+            </div>
+            <div class="audit-content">
+              <span class="audit-action">${a.action}</span>
+              <div class="audit-summary">${a.summary}</div>
+              ${a.changes ? `
+                <div class="audit-changes">
+                  <span class="form-tag" style="font-size: 9px;">${a.changes.field}</span>
+                  <span class="audit-change-old">${a.changes.old}</span>
+                  <span class="audit-change-arrow">→</span>
+                  <span class="audit-change-new">${a.changes.new}</span>
+                </div>` : ''}
+            </div>
+          </div>
+        `).join('')}
+        ${tableFoot('共 847 筆事件 · 顯示 10 筆', 847)}
+      </div>`,
+    detail: detailHead(
+      `<span class="form-tag gold">更新</span><span class="status-pill status-active">已完成</span>`,
+      'acc_home_taoyuan · 金額已變更', 'audit_01HZK4', `<span>2026-04-23 09:23:02</span>`,
+      false
+    ) + tabs(['事件', '變更內容', '相關背景']) + `
+      <div class="detail-body">
+        ${formSection('事件', '',
+          formRow('事件編號', `<span class="form-readonly">audit_01HZK4SQA9XCP</span>`) +
+          formRow('時間戳記', `<span class="form-readonly">2026-04-23 09:23:02 UTC+8</span>`) +
+          formRow('操作者', `<span class="form-readonly">Ian H. · par_ian</span>`) +
+          formRow('建議動作', `<span class="form-tag gold">更新</span>`) +
+          formRow('目標', `<span class="form-readonly">acc_home_taoyuan</span>`) +
+          formRow('來源', `<span class="form-readonly">管理介面 · 網頁</span>`) +
+          formRow('IP', `<span class="form-readonly">203.74.x.x · 台灣</span>`)
+        )}
+        ${formSection('變更內容 · 1 欄位',
+          '差異對照',
+          `<table class="mini-table">
+            <thead><tr><th>欄位</th><th>原值</th><th>新值</th><th>Δ</th></tr></thead>
+            <tbody>
+              <tr><td>amount</td><td style="color: var(--rust); text-decoration: line-through;">15,000,000</td><td style="color: var(--goldL);">18,500,000</td><td class="num" style="color: var(--gold);">+23.3%</td></tr>
+            </tbody>
+          </table>`
+        )}
+        ${formSection('相關背景', '',
+          `<div class="form-link"><div><div>桃園中路住家</div><div class="form-link-meta">acc_home_taoyuan · 目標項目</div></div><span class="form-link-arrow">→</span></div>`
+        )}
+      </div>` + detailFoot('不可變動 · 無法編輯', true)
+  });
+
+  // ──────────────────────────────────────────────
+  //   15. SCHEMA
+  // ──────────────────────────────────────────────
+  VIEWS.schema = () => ({
+    breadcrumb: '資料結構',
+    content: pageHead('資料結構', '系統',
+      metaItem('v3.0') + metaDot + metaItem('15 種項目類型 · 184 欄位') + metaDot + metaItem('全部有效 ✓') + metaPill('已鎖定'),
+      `<button class="btn">${svgIcon('download', 12)} 匯出 JSON</button>`
+    ) + `
+      <div class="readonly-banner">
+        <span style="color: var(--gold);">${svgIcon('lock', 14)}</span>
+        <div class="readonly-banner-text"><strong>資料結構 v3.0 · 已鎖定。</strong>結構遷移需要新版本，如需提案修改，請聯絡管理員。</div>
+        <button class="readonly-banner-action">檢視版本遷移</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th>項目類型</th><th>欄位數</th><th>必填數</th><th>紀錄數</th><th>版本</th><th>狀態</th>
+        </tr></thead>
+        <tbody>
+          ${[
+            ['關係人', 14, 6, 4, 'v3.0'],
+            ['帳戶', 22, 7, 6, 'v3.0'],
+            ['持倉', 18, 5, 2, 'v3.0'],
+            ['負債', 24, 6, 3, 'v3.0'],
+            ['理財目標', 16, 5, 2, 'v3.0'],
+            ['保險', 26, 8, 1, 'v3.0'],
+            ['分錄', 12, 4, 142, 'v3.0'],
+            ['匯率', 8, 4, 3, 'v3.0'],
+            ['週期項目', 14, 5, 1, 'v3.0'],
+          ].map((row, i) => `
+            <tr class="${i === 1 ? 'selected' : ''}">
+              <td class="name" style="font-style: italic;">${row[0]}</td>
+              <td class="num">${row[1]}</td>
+              <td class="num">${row[2]}</td>
+              <td class="num" style="color: var(--gold);">${row[3]}</td>
+              <td class="mono">${row[4]}</td>
+              <td><span class="status-pill status-valid">有效</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>${tableFoot('共 15 種類型 · 顯示 9 種', 9)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag gold">項目類型</span><span class="status-pill status-valid">有效</span>`,
+      'Account', 'schema.account', `<span>v3.0 · 22 個欄位</span>`,
+      false
+    ) + tabs(['欄位', '索引', '條件約束', '版本遷移']) + `
+      <div class="detail-body">
+        <div class="readonly-banner">
+          <span style="color: var(--gold);">${svgIcon('lock', 14)}</span>
+          <div class="readonly-banner-text"><strong>由資料結構定義。</strong>已鎖定於 v3.0。</div>
+        </div>
+        ${formSection('欄位定義 · 22 個', '點擊任一列查看驗證規則',
+          `<table class="mini-table">
+            <thead><tr><th>名稱</th><th>類型</th><th>必填</th><th>預設值</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>字串</td><td style="color: var(--gold);">●</td><td>—</td></tr>
+              <tr><td>class</td><td>列舉</td><td style="color: var(--gold);">●</td><td>—</td></tr>
+              <tr><td>name</td><td>字串</td><td style="color: var(--gold);">●</td><td>—</td></tr>
+              <tr><td>institution</td><td>字串</td><td>○</td><td>null</td></tr>
+              <tr><td>currency</td><td>列舉</td><td style="color: var(--gold);">●</td><td>'TWD'</td></tr>
+              <tr><td>amount</td><td>數值</td><td style="color: var(--gold);">●</td><td>0</td></tr>
+              <tr><td>as_of</td><td>日期</td><td style="color: var(--gold);">●</td><td>today</td></tr>
+              <tr><td>valuation_method</td><td>列舉</td><td>○</td><td>'帳面值'</td></tr>
+              <tr><td>source</td><td>字串</td><td>○</td><td>null</td></tr>
+              <tr><td>ownership[]</td><td>陣列</td><td style="color: var(--gold);">●</td><td>[]</td></tr>
+              <tr><td>tags[]</td><td>陣列</td><td>○</td><td>[]</td></tr>
+              <tr><td>property{}</td><td>物件</td><td>○</td><td>null</td></tr>
+              <tr><td>... 還有 10 個欄位</td><td colspan="3" style="color: var(--text3);">點擊展開</td></tr>
+            </tbody>
+          </table>`
+        )}
+      </div>` + detailFoot('資料結構鎖定於 v3.0 · 2024-08-01 起', true)
+  });
+
+  // ──────────────────────────────────────────────
+  //   16. BACKUPS
+  // ──────────────────────────────────────────────
+  const BACKUP_DATA = Array.from({length: 8}, (_, i) => {
+    const d = new Date(2026, 3, 23 - i);
+    return {
+      id: `bkp_${d.toISOString().slice(0,10).replace(/-/g,'')}`,
+      date: d.toISOString().slice(0,10),
+      time: '03:00:00',
+      size: (12 + Math.random() * 3).toFixed(1),
+      records: 168,
+      type: i === 0 ? 'auto' : (i === 7 ? 'manual' : 'auto'),
+    };
+  });
+  VIEWS.backups = () => ({
+    breadcrumb: '備份快照',
+    content: pageHead('備份快照', '系統',
+      metaItem('28 個快照') + metaDot + metaItem('27 自動 · 1 手動') + metaDot + metaItem('保留 · 30 天'),
+      `<button class="btn">${svgIcon('settings', 12)} 設定</button>` + `<button class="btn btn-primary">${svgIcon('archive', 12, 2)} 建立備份</button>`
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">28</span></button>
+        <button class="chip">自動 <span class="chip-count">27</span></button>
+        <button class="chip">手動 <span class="chip-count">1</span></button>
+        <span class="filter-sep"></span>
+        <button class="chip">近 7 天 <span class="chip-count">7</span></button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>ID</th><th>日期</th><th>時間</th>
+          <th class="num">大小</th><th class="num">紀錄數</th><th>類型</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>${BACKUP_DATA.map((b, i) => `
+          <tr class="${i === 0 ? 'selected' : ''}">
+            <td><span class="cb${i === 0 ? ' checked' : ''}"></span></td>
+            <td class="id">${b.id}</td>
+            <td class="mono">${b.date}</td>
+            <td class="mono">${b.time}</td>
+            <td class="num">${b.size} KB</td>
+            <td class="num">${b.records}</td>
+            <td><span class="form-tag${b.type === 'manual' ? ' gold' : ''}">${b.type === 'manual' ? '手動' : '自動'}</span></td>
+            <td><span class="status-pill status-valid">有效</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('download', 12)}</button><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>`).join('')}</tbody>
+      </table>${tableFoot('共 28 筆 · 顯示 8 筆', 28)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag">自動</span><span class="status-pill status-valid">有效</span>`,
+      'bkp_20260423', 'bkp_20260423', `<span>建立於 2026-04-23 03:00</span>`,
+      false
+    ) + tabs(['快照', '內容', '完整性']) + `
+      <div class="detail-body">
+        ${formSection('快照', '',
+          formRow('編號', `<span class="form-readonly">bkp_20260423</span>`) +
+          formRow('建立時間', `<span class="form-readonly">2026-04-23 03:00:00 UTC+8</span>`) +
+          formRow('類型', `<span class="form-tag">scheduled · daily</span>`) +
+          formRow('大小', `<span class="form-readonly">14.2 KB（已壓縮）</span>`) +
+          formRow('校驗碼', `<span class="form-readonly" style="font-family: var(--mono); font-size: 10px;">sha256:8fe2...4a91</span>`) +
+          formRow('加密', `<span class="form-tag gold">AES-256</span>`)
+        )}
+        ${formSection('內容', '快照之紀錄',
+          `<table class="mini-table">
+            <thead><tr><th>項目類型</th><th class="num">筆數</th></tr></thead>
+            <tbody>
+              <tr><td>關係人</td><td class="num">4</td></tr>
+              <tr><td>帳戶</td><td class="num">6</td></tr>
+              <tr><td>持倉</td><td class="num">2</td></tr>
+              <tr><td>負債</td><td class="num">3</td></tr>
+              <tr><td>理財目標</td><td class="num">2</td></tr>
+              <tr><td>保單</td><td class="num">1</td></tr>
+              <tr><td>分錄</td><td class="num">142</td></tr>
+              <tr><td>匯率</td><td class="num">3</td></tr>
+              <tr><td>週期項目</td><td class="num">1</td></tr>
+              <tr><td style="color: var(--gold);">合計</td><td class="num" style="color: var(--gold);">164</td></tr>
+            </tbody>
+          </table>`
+        )}
+        ${formSection('動作', '',
+          `<div style="display: flex; gap: 8px; flex-direction: column;">
+            <button class="btn">${svgIcon('download', 12)} 下載 JSON</button>
+            <button class="btn">${svgIcon('refresh', 12)} 還原至此快照</button>
+            <button class="btn" style="color: var(--rust); border-color: rgba(181,87,46,0.4);">${svgIcon('trash', 12)} 刪除此快照</button>
+          </div>`
+        )}
+      </div>` + detailFoot('排程自動執行 · 每日 03:00', true)
+  });
+
+  // ──────────────────────────────────────────────
+  //   17. ACCESS
+  // ──────────────────────────────────────────────
+  VIEWS.access = () => ({
+    breadcrumb: '存取權限',
+    content: pageHead('存取權限', '系統',
+      metaItem('3 位成員') + metaDot + metaItem('1 擁有者 · 1 編輯者 · 1 查閱者') + metaDot + metaItem('2FA 強制啟用 ✓'),
+      `<button class="btn">${svgIcon('key', 12)} 2FA 管理</button>` + newButton('邀請成員')
+    ) + `
+      <div class="filter-bar">
+        <button class="chip active">全部 <span class="chip-count">3</span></button>
+        <button class="chip">擁有者 <span class="chip-count">1</span></button>
+        <button class="chip">編輯者 <span class="chip-count">1</span></button>
+        <button class="chip">查閱者 <span class="chip-count">1</span></button>
+        <button class="chip">邀請待覆 <span class="chip-count">0</span></button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr>
+          <th><span class="cb"></span></th><th>姓名</th><th>Email</th><th>角色</th>
+          <th>2FA</th><th>上次活動</th><th>加入時間</th><th>狀態</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr class="selected">
+            <td><span class="cb checked"></span></td>
+            <td class="name">Ian Hsieh<div class="form-link-meta">par_ian</div></td>
+            <td class="mono">ian@yourtime.tw</td>
+            <td><span class="form-tag gold">擁有者</span></td>
+            <td><span class="status-pill status-valid">已啟用</span></td>
+            <td class="mono">剛才</td>
+            <td class="mono">2024-01-15</td>
+            <td><span class="status-pill status-active">啟用中</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>
+          <tr>
+            <td><span class="cb"></span></td>
+            <td class="name">配偶<div class="form-link-meta">par_spouse</div></td>
+            <td class="mono">spouse@yourtime.tw</td>
+            <td><span class="form-tag">編輯者</span></td>
+            <td><span class="status-pill status-valid">已啟用</span></td>
+            <td class="mono">2 天前</td>
+            <td class="mono">2024-02-01</td>
+            <td><span class="status-pill status-active">啟用中</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>
+          <tr>
+            <td><span class="cb"></span></td>
+            <td class="name">策略諮詢顧問<div class="form-link-meta">YourTime FO</div></td>
+            <td class="mono">advisor@yourtime.com</td>
+            <td><span class="form-tag">查閱者</span></td>
+            <td><span class="status-pill status-valid">已啟用</span></td>
+            <td class="mono">5 小時前</td>
+            <td class="mono">2025-08-10</td>
+            <td><span class="status-pill status-active">啟用中</span></td>
+            <td class="last"><div class="row-actions"><button class="row-action">${svgIcon('more', 12)}</button></div></td>
+          </tr>
+        </tbody>
+      </table>${tableFoot('共 3 位 · 顯示 3 位', 3)}</div>`,
+    detail: detailHead(
+      `<span class="form-tag gold">owner</span><span class="status-pill status-valid">2FA ENABLED</span>`,
+      'Ian Hsieh', 'access_par_ian', `<span>加入於 2024-01-15</span>`
+    ) + tabs(['識別資料', '權限', '安全性', '連線階段', '稽核紀錄']) + `
+      <div class="detail-body">
+        ${formSection('識別資料', '',
+          formRow('連結之關係人', `<span class="form-readonly">par_ian · Ian Hsieh</span>`) +
+          formRow('Email', `<input class="form-input" value="ian@yourtime.tw" />`) +
+          formRow('角色', `<select class="form-input form-select"><option>擁有者</option><option>編輯者</option><option>查閱者</option></select>`)
+        )}
+        ${formSection('權限', '擁有者有全部權限',
+          formRow('讀取', `<span class="form-tag gold">全部項目</span>`) +
+          formRow('寫入', `<span class="form-tag gold">全部項目</span>`) +
+          formRow('刪除', `<span class="form-tag gold">全部項目</span>`) +
+          formRow('管理權限', `<span class="form-tag gold">管理成員、結構、備份</span>`)
+        )}
+        ${formSection('安全性', '',
+          formRow('2FA', `<span class="form-tag gold">已啟用 · TOTP</span>`) +
+          formRow('上次密碼變更', `<span class="form-readonly">2026-01-12（3 個月前）</span>`) +
+          formRow('救援信箱', `<input class="form-input" value="recovery@yourtime.tw" />`) +
+          formRow('登入提醒', `<select class="form-input form-select tiny"><option>啟用</option></select>`)
+        )}
+        ${formSection('目前連線階段', '2 部裝置',
+          `<div class="form-link"><div><div>MacBook · Chrome</div><div class="form-link-meta">203.74.x.x · 台灣 · 此裝置</div></div><span class="form-link-meta" style="color: var(--goldL);">目前在線</span></div>
+           <div class="form-link"><div><div>iPhone 15 · Safari</div><div class="form-link-meta">59.124.x.x · 台灣</div></div><span class="form-link-meta">2 小時前</span></div>`
+        )}
+      </div>` + detailFoot('編輯者 Ian H. · 3 個月前')
+  });
+
+  // ──────────────────────────────────────────────
+  //   18. SETTINGS
+  // ──────────────────────────────────────────────
+  VIEWS.settings = () => ({
+    breadcrumb: '設定',
+    content: pageHead('設定', '系統',
+      metaItem('文件設定') + metaDot + metaItem('語系 · zh-TW') + metaDot + metaItem('基礎貨幣 · TWD'),
+      `<button class="btn">儲存</button>`
+    ) + `
+      <div style="display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 800px;">
+        <div class="table-wrap" style="padding: 24px;">
+          <div class="form-section-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">文件</div>
+          <div style="margin-top: 16px;">
+            ${formRow('文件名稱', `<input class="form-input" value="The Hsieh Household" />`)}
+            ${formRow('文件編號', `<span class="form-readonly">doc_01HZK8Q7A3NCSR</span>`)}
+            ${formRow('資料結構版本', `<span class="form-tag gold">v3.0</span>`)}
+            ${formRow('語系', `<select class="form-input form-select short"><option>zh-TW</option></select>`)}
+            ${formRow('基礎貨幣', `<select class="form-input form-select short"><option>TWD</option></select>`)}
+            ${formRow('CPI 基準年', `<input class="form-input tiny" value="2024" />`)}
+          </div>
+        </div>
+        <div class="table-wrap" style="padding: 24px;">
+          <div class="form-section-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">策略</div>
+          <div style="margin-top: 16px;">
+            ${formRow('策略名稱', `<input class="form-input" value="穩健增長型" />`)}
+            ${formRow('再平衡頻率', `<select class="form-input form-select short"><option>quarterly</option><option>每月</option><option>annually</option></select>`)}
+            ${formRow('風險偏好', `<select class="form-input form-select short"><option>穩健</option></select>`)}
+          </div>
+        </div>
+        <div class="table-wrap" style="padding: 24px;">
+          <div class="form-section-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0;">同步 & 自動化</div>
+          <div style="margin-top: 16px;">
+            ${formRow('匯率自動同步', `<select class="form-input form-select tiny"><option>30 分鐘</option></select>`)}
+            ${formRow('報價自動同步', `<select class="form-input form-select tiny"><option>15 分鐘</option></select>`)}
+            ${formRow('重新計算間隔', `<select class="form-input form-select tiny"><option>15 分鐘</option></select>`)}
+            ${formRow('備份排程', `<select class="form-input form-select short"><option>每日 03:00</option></select>`)}
+          </div>
+        </div>
+        <div class="table-wrap" style="padding: 24px;">
+          <div class="form-section-title" style="border-bottom: none; padding-bottom: 0; margin-bottom: 0; color: var(--rust);">危險區域</div>
+          <div style="margin-top: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line);">
+              <div><div style="font-family: var(--serif); font-size: 14px;">重置所有衍生資料</div><div class="form-hint">清除計算後的比率、配置、警示。下次計算時自動重新產出。</div></div>
+              <button class="btn">重置</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line);">
+              <div><div style="font-family: var(--serif); font-size: 14px;">遷移至資料結構 v3.1</div><div class="form-hint">可用版本遷移 · 帳戶新增 4 個欄位、持倉新增 2 個</div></div>
+              <button class="btn" style="color: var(--gold); border-color: var(--gold);">檢視</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+              <div><div style="font-family: var(--serif); font-size: 14px; color: var(--rust);">刪除文件</div><div class="form-hint">永久刪除此文件及其全部紀錄，此動作無法復原。</div></div>
+              <button class="btn" style="color: var(--rust); border-color: rgba(181,87,46,0.4);">刪除</button>
+            </div>
+          </div>
+        </div>
+      </div>`,
+    detail: `<div class="empty-state">
+      <div class="empty-state-icon">${svgIcon('settings', 32, 1.2)}</div>
+      <div class="empty-state-text">系統設定</div>
+      <div class="empty-state-hint">系統設定為全域層級 · 不對應特定紀錄</div>
+    </div>`
+  });
+
+  // ──────────────────────────────────────────────
+  //   ROUTER
+  // ──────────────────────────────────────────────
+  function setView(name) {
+    const v = VIEWS[name];
+    if (!v) return;
+    const view = v();
+    document.getElementById('content').innerHTML = view.content;
+    document.getElementById('detail').innerHTML = view.detail;
+    document.getElementById('crumb-active').textContent = view.breadcrumb;
+    document.getElementById('content').scrollTop = 0;
+    document.getElementById('detail').scrollTop = 0;
+  }
+
+  document.querySelectorAll('.sb-item[data-view]').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      setView(el.dataset.view);
+    });
+  });
+
+  // initial render of icons + default view
+  document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = svgIcon(el.dataset.icon, 14); });
+  setView('accounts');
+</script>
+
+</body>
+</html>
