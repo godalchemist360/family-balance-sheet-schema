@@ -18,7 +18,7 @@
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",
-  "user_id": "usr_01HXYZ000000000000000USR",
+  "user_id": "01HXYZ000000000000000USR01",
 
   "accounts": [
     // ---------- 房貸(已轉貸;抵押物關聯由 AccountMapping 表記錄) ----------
@@ -31,7 +31,7 @@
       "title": "房貸 — 仁愛路自住宅",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "loan_metadata": {
         "lock_in_years": 3,                                               // 綁約年限(年)
@@ -49,7 +49,7 @@
       "title": "信貸 — 玉山銀行",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "loan_metadata": {
         "lock_in_years": 1,
@@ -67,7 +67,7 @@
       "title": "車貸 — 裕融",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "loan_metadata": {
         "lock_in_years": 0,                                               // 無綁約

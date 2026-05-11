@@ -1,0 +1,12 @@
+[
+  { "id": 1, "code": "TWD", "symbol": "NT$", "decimal_places": 2 },
+  { "id": 2, "code": "USD", "symbol": "$",   "decimal_places": 2 },
+  { "id": 3, "code": "JPY", "symbol": "¥",   "decimal_places": 0 },
+  { "id": 4, "code": "HKD", "symbol": "HK$", "decimal_places": 2 },
+  { "id": 5, "code": "SGD", "symbol": "S$",  "decimal_places": 2 },
+  { "id": 6, "code": "CNY", "symbol": "¥",   "decimal_places": 2 },
+  { "id": 7, "code": "GBP", "symbol": "£",   "decimal_places": 2 },
+  { "id": 8, "code": "EUR", "symbol": "€",   "decimal_places": 2 },
+  { "id": 9, "code": "AUD", "symbol": "A$",  "decimal_places": 2 },
+  { "id": 10, "code": "CAD", "symbol": "C$", "decimal_places": 2 }
+]

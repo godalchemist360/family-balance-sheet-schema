@@ -7,7 +7,7 @@
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",
-  "user_id": "usr_01HXYZ000000000000000USR",
+  "user_id": "01HXYZ000000000000000USR01",
 
   "accounts": [
     {
@@ -19,7 +19,7 @@
       "title": "永豐金證券 — TWD 綜合戶",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ]
     },
     {
@@ -31,7 +31,7 @@
       "title": "Firstrade — USD 海外戶",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ]
     }
   ],

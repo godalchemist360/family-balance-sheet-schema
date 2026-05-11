@@ -4,7 +4,7 @@
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",
-  "user_id": "usr_01HXYZ000000000000000USR",
+  "user_id": "01HXYZ000000000000000USR01",
 
   "accounts": [
     {
@@ -16,7 +16,7 @@
       "title": "富達全球科技基金",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "fund_metadata": {
         "code": "LU0099574567",                                           // 基金代碼(各國格式不同,自由字串)

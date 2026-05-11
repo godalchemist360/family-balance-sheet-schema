@@ -20,26 +20,79 @@
 //       本金回收 / 收入 / 收益 / 入金 → true
 //   - variability:金額是否隨本金/績效浮動(true=浮動 / false=固定)
 //
-// 涵蓋 type:
-//   1. real_estate          (subtype: existing_house / presale)
-//   2. insurance            (subtype: participating / investment_linked /
-//                                    whole_life / endowment / annuity)
-//   3. bond                 (subtype: government / corporate / financial)
-//   4. fund                 (subtype: equity 等;以基金實際分類為準)
-//   5. securities           (subtype: mixed 等;以券商戶性質區分)
-//   6. loan                 (subtype: mortgage / auto / personal / student /
-//                                    credit_card_revolving / margin / private)
-//   7. deposit_account      (subtype: checking / savings / time_deposit /
-//                                    foreign_currency)
+// 涵蓋 type 與合法 sub_type:
+//   1. real_estate          (sub_type: existing_house / presale)
+//   2. insurance            (sub_type: participating / investment_linked /
+//                                      whole_life / endowment / annuity)
+//   3. bond                 (sub_type: government / corporate / financial)
+//   4. fund                 (sub_type: equity / bond / mixed / money_market /
+//                                      etc.  以基金實際分類為準)
+//   5. securities           (sub_type: mixed 等;以券商戶性質區分)
+//   6. loan                 (sub_type: mortgage / auto / personal / student /
+//                                      credit_card_revolving / margin / private)
+//   7. deposit_account      (sub_type: checking / savings / time_deposit /
+//                                      foreign_currency)
+//
+// =====================================================================
+// 全 schema 共通約定
+// =====================================================================
+//
+// (A) ID 格式
+//     - 所有 entity 的 id (含 user_id) 一律為純 26 字元 ULID
+//       (Crockford Base32, 時間可排序)。
+//     - 不使用任何前綴 (例如 "usr_") 以維持全 schema 格式一致。
+//
+// (B) decimal as string 約定
+//     所有金額 / 比率 / 持分 / 面積等小數欄位一律以「字串」表達,後端解析為 decimal:
+//       amount / quantity / interest_rate / share / floor_area_sqm /
+//       early_termination_penalty
+//     理由:
+//       - 避免 JS 浮點誤差 (前端就算用 number 也應該轉回 string 傳遞)
+//       - 後端使用 C# decimal type 精確運算
+//       - 跨語言 / 跨幣別小數位數一致
+//
+// (C) 列舉 (enum) JSON 序列化政策
+//     C# PascalCase ↔ JSON snake_case
+//       例: RealEstate ↔ real_estate / DepositAccount ↔ deposit_account
+//     例外: RiskLevel (RR1 ~ RR5) 保留大寫。
+//
+// (D) Audit 欄位 (System-managed; 不會出現在使用者編輯的 JSON 內)
+//     以下欄位由 backend 自動產生 / 維護,寫入 DB 後一律不可被使用者直接修改:
+//       created_at / updated_at / deleted_at  (DateTime; 軟刪除用 deleted_at)
+//       create_by / update_by / delete_by    (對應 User.Id)
+//     - 出現在 Balance / Account / HistoryEntity 三個主要 entity
+//     - jsonc 範例 / 匯入 JSON 內「不含」這些欄位 (匯入時忽略,匯出時補上)
+//
+// (E) Parent/Child Account 關聯 (AccountMapping)
+//     - 一筆 Account 可能與其他 Account 有父子關聯,但這層關係不存在 JSON 內,
+//       而是用獨立的 account_mappings 表 (顯式 join entity) 儲存。
+//     - 典型用途:
+//         * 預售屋 (presale) → 成屋 (existing_house) 交屋後的轉換對應
+//         * 一筆貸款 (loan) → 多個物件 (real_estate) 的共同抵押關係 (未來)
+//     - 同一對 (parent_account_id, child_account_id) 唯一; 不允許自迴 (parent == child)。
+//     - 結構:
+//         {
+//           "id":                "01HXYZ0000000000000000MP01",
+//           "parent_account_id": "01HXYZ0000000000000000PS02",  // 預售屋
+//           "child_account_id":  "01HXYZ0000000000000000RE02",  // 成屋
+//           "created_at":        "2026-04-01T00:00:00Z"
+//         }
+//     - 為什麼用獨立表而非 JSON 欄位:
+//         * 雙向查詢 (從 child 查 parent / 從 parent 查 child) 直接走索引
+//         * 之後可加 RelationKind / Note 等欄位不破壞 schema
+//
 // =====================================================================
 
 {
   // ===================================================================
-  // 根層級(對應 Balance.cs)
+  // 根層級 (對應 Balance.cs)
   // ===================================================================
-  
-  "id":      "01HXYZ0000000000000000BL01",                      // 這份 balance 的 ULID
-  "user_id": "usr_01HXYZ000000000000000USR",                    // User 外鍵
+
+  "id":      "01HXYZ0000000000000000BL01",                      // 這份 balance 的 ULID (26 字元)
+  "user_id": "01HXYZ000000000000000USR01",                      // User 外鍵 (純 26 字元 ULID; 詳見約定 A)
+
+  // (audit 欄位 created_at / updated_at / deleted_at / create_by / update_by / delete_by
+  //  由 backend system-managed, 不在使用者 JSON 內; 詳見約定 D)
 
   // ===================================================================
   // accounts[] — 每筆代表一個資產 / 負債物件
@@ -52,17 +105,23 @@
       "type": "real_estate",                                    // 大類 enum
                                                                 //   real_estate / insurance / bond / fund /
                                                                 //   securities / loan / deposit_account
-      "sub_type": "existing_house",                              // 子分類 enum,合法值依 type 而異
-      "country_id": 1,                                             // Country FK(int);Country.Id 對應 ISO 3166-1 alpha-2(例:1 = TW)
+      "sub_type": "existing_house",                             // 子分類字串 (string + validation)
+                                                                //   合法值依 type 而異, 由 backend 在 (type, sub_type)
+                                                                //   配對驗證; 完整列表見檔頭「涵蓋 type 與合法 sub_type」
+      "country_id": 1,                                          // Country FK(int);Country.IsoCode 對應 ISO 3166-1 alpha-2(例:1 → "TW")
       "yourtime_product_id": null,                              // YourTime 商品關聯(佔位欄位)
       "title": "仁愛路自住宅",                                   // 顯示名稱(自由輸入)
       "description": "5 樓",                                     // 描述 / 備註(自由輸入)
       "ownership": [                                            // 持有人陣列(覆寫式,過戶/贈與直接覆寫)
-        { "name": "par_ian",    "share": "0.50","user_id": "usr_01HXYZ000000000000000USRpar_ian" },          //   share: 持分比例(decimal),總和應為 1.0
-        { "name": "par_spouse", "share": "0.50","user_id": "usr_01HXYZ000000000000000USRpar_spouse" }
+                                                                //   存成 JSON column (EF Core OwnsMany().ToJson())
+        { "name": "par_ian",    "share": "0.50","user_id": "01HXYZ000000000000000IAN01" },          //   share: 持分比例(decimal as string),總和應為 1.0
+        { "name": "par_spouse", "share": "0.50","user_id": "01HXYZ000000000000000SPS01" }
       ],
 
-      // ---------- real_estate 專屬 metadata ----------
+      // (audit: created_at / updated_at / deleted_at / create_by / update_by / delete_by
+      //  由 backend 維護, 不在此 JSON; 詳見約定 D)
+
+      // ---------- real_estate 專屬 metadata (OwnsOne ToJson) ----------
       "real_estate_metadata": {
         "address": "台北市大安區仁愛路四段 100 號 5 樓",          // 完整地址
         "floor_area_sqm": "99.17",                              // 樓地板面積(平方公尺,decimal as string)
@@ -73,19 +132,19 @@
         "developer": null                                       // 建商名稱 — presale
       },
 
-      // ---------- bond 專屬 metadata ----------
+      // ---------- bond 專屬 metadata (OwnsOne ToJson) ----------
       "bond_metadata": {
         "credit_rating_system": "sp",                           // 評等系統 enum:sp / moodys / fitch
         "credit_rating_score": "AA+"                            // 評等分數(自由字串,格式依 system)
       },
 
-      // ---------- fund 專屬 metadata ----------
+      // ---------- fund 專屬 metadata (OwnsOne ToJson) ----------
       "fund_metadata": {
         "code": "LU0099574567",                                 // 基金代碼(各國格式不同,自由字串)
-        "risk_level": "RR4"                                     // 風險等級 enum:RR1 ~ RR5
+        "risk_level": "RR4"                                     // 風險等級 enum:RR1 ~ RR5 (大寫保留, 不轉 snake_case)
       },
 
-      // ---------- loan 專屬 metadata ----------
+      // ---------- loan 專屬 metadata (OwnsOne ToJson) ----------
       "loan_metadata": {
         "lock_in_years": 3,                                     // 綁約年限(年)
         "early_termination_penalty": "200000"                   // 違約金金額(decimal as string,幣別同 loan 主幣別)
@@ -130,15 +189,15 @@
       "base_account_id": "01HXYZ0000000000000000RE01",          // 此 history 主要歸屬的 account(查詢 / 統計用)
 
       // ---------- 金額 / 數量 ----------
-      "quantity": "1",                                          // 數量(string decimal):無張/單位概念時填 "1"
+      "quantity": "1",                                          // 數量(decimal as string):無張/單位概念時填 "1"
                                                                 //   債券=張數、基金=單位數、股票=股數
-      "amount":   "60000",                                      // 單筆金額(string decimal)
+      "amount":   "60000",                                      // 單筆金額(decimal as string)
                                                                 //   總金額視語意:可為「每單位價」× quantity
                                                                 //   或一次性事件的整筆金額
-      "currency_id": 1,                                         // Currency FK(int);Currency.Id 對應 ISO 4217 code(例:1 = TWD, 2 = USD)
+      "currency_id": 1,                                         // Currency FK(int);Currency.Code 對應 ISO 4217(例:1 → "TWD", 2 → "USD")
 
       // ---------- 利率 / 頻率 / 還款 ----------
-      "interest_rate": "0.0425",                                // 年利率(decimal):票面利率 / 貸款利率 / 牌告利率
+      "interest_rate": "0.0425",                                // 年利率(decimal as string):票面利率 / 貸款利率 / 牌告利率
       "frequency": "monthly",                                   // 觸發頻率 enum
                                                                 //   daily / weekly / biweekly / monthly /
                                                                 //   quarterly / semi_annually / annually
@@ -150,7 +209,17 @@
                                                                 //   repayment_method + 期間 + grace_period_months 推算
       "excluded_dates": [
         "2024-02-10", "2024-02-11", "2024-02-12"                // 排除日(不觸發事件的特例日期,如假日)
+                                                                //   EF Core 以 value converter 序列化為 JSON 字串存入單欄
       ]
+
+      // (audit: created_at / updated_at / deleted_at / create_by / update_by / delete_by
+      //  由 backend 維護, 不在此 JSON; 詳見約定 D)
     }
   ]
+
+  // ===================================================================
+  // ⚠ account_mappings[] (Parent/Child 關聯) 不在此 schema JSON 內
+  //   - 為獨立 entity (AccountMapping.cs), 透過 REST API 另外管理
+  //   - 結構與用途見檔頭約定 (E)
+  // ===================================================================
 }

@@ -1,0 +1,12 @@
+[
+  { "id": 1, "iso_code": "TW", "name": "Taiwan" },
+  { "id": 2, "iso_code": "US", "name": "United States" },
+  { "id": 3, "iso_code": "JP", "name": "Japan" },
+  { "id": 4, "iso_code": "HK", "name": "Hong Kong" },
+  { "id": 5, "iso_code": "SG", "name": "Singapore" },
+  { "id": 6, "iso_code": "CN", "name": "China" },
+  { "id": 7, "iso_code": "GB", "name": "United Kingdom" },
+  { "id": 8, "iso_code": "DE", "name": "Germany" },
+  { "id": 9, "iso_code": "AU", "name": "Australia" },
+  { "id": 10, "iso_code": "CA", "name": "Canada" }
+]

@@ -13,7 +13,7 @@
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",
-  "user_id": "usr_01HXYZ000000000000000USR",
+  "user_id": "01HXYZ000000000000000USR01",
 
   "accounts": [
     // ---------- 美國公債組 ----------
@@ -26,7 +26,7 @@
       "title": "美國公債",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "bond_metadata": {
         "credit_rating_system": "sp",                                     // 評等系統:sp / moodys / fitch
@@ -44,7 +44,7 @@
       "title": "台積電公司債",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "bond_metadata": {
         "credit_rating_system": "sp",

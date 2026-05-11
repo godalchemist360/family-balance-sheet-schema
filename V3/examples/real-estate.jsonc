@@ -7,7 +7,7 @@
 {
   "version": "3",
   "id":      "01HXYZ0000000000000000BL01",                                // 這份 balance 的 ULID
-  "user_id": "usr_01HXYZ000000000000000USR",                              // User 外鍵
+  "user_id": "01HXYZ000000000000000USR01",                              // User 外鍵
 
   "accounts": [
     // ---------- 成屋 ----------
@@ -20,8 +20,8 @@
       "title": "仁愛路自住宅",                                              // 顯示名稱(自由輸入)
       "description": null,                                                // 備註
       "ownership": [                                                      // 持有人(覆寫式)
-        { "name": "par_ian",    "share": "0.50", "user_id": "usr_01HXYZ000000000000000USRpar_ian" },
-        { "name": "par_spouse", "share": "0.50", "user_id": "usr_01HXYZ000000000000000USRpar_spouse" }
+        { "name": "par_ian",    "share": "0.50", "user_id": "01HXYZ000000000000000IAN01" },
+        { "name": "par_spouse", "share": "0.50", "user_id": "01HXYZ000000000000000SPS01" }
       ],
       "real_estate_metadata": {                                           // type 專屬欄位都包進 metadata
         "address": "台北市大安區仁愛路四段 100 號 5 樓",                    // 完整地址
@@ -42,7 +42,7 @@
       "title": "新莊預售案 — 某某帝寶",
       "description": null,
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "real_estate_metadata": {
         "address": "新北市新莊區中央路 200 號(預售案:某某帝寶)",
@@ -65,7 +65,7 @@
       "title": "中壢預售案 — 某某花園(已交屋)",
       "description": "2026-04 交屋,已轉成屋 RE02",
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "real_estate_metadata": {
         "address": "桃園市中壢區中正路 50 號(預售案:某某花園)",
@@ -84,7 +84,7 @@
       "title": "中壢自宅",
       "description": "由預售屋 PS02 交屋轉成",
       "ownership": [
-        { "name": "par_ian", "share": "1.00", "user_id": "usr_01HXYZ000000000000000USRpar_ian" }
+        { "name": "par_ian", "share": "1.00", "user_id": "01HXYZ000000000000000IAN01" }
       ],
       "real_estate_metadata": {
         "address": "桃園市中壢區中正路 50 號",
